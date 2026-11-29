@@ -1,7 +1,6 @@
 
 import { supabase } from "./supabase.js";
 
-
 const formRegistro = document.getElementById("formRegistro");
 const txtId = document.getElementById("txtId");
 
@@ -26,7 +25,6 @@ const tbodyRegistros = document.getElementById("tbodyRegistros");
 // Variable para almacenar los registros consultados
 let registros = [];
 
-
 async function inicializar() {
 
     // Colocar la fecha y hora actual como valor inicial
@@ -38,7 +36,6 @@ async function inicializar() {
     // Consultar el historial de registros
     await consultarRegistros();
 }
-
 
 // ==========================================
 // EVENTOS
@@ -89,7 +86,6 @@ tbodyRegistros.addEventListener("click", function(event) {
     }
 });
 
-
 // ==========================================
 // FUNCIONES
 // ==========================================
@@ -134,7 +130,6 @@ function mostrarFecha(fecha) {
         timeStyle: "short"
     });
 }
-
 
 async function cargarVehiculos(idSeleccionado = "") {
 
@@ -194,6 +189,7 @@ async function cargarVehiculos(idSeleccionado = "") {
         vehiculo_id.value = idSeleccionado;
     }
 }
+
 async function consultarRegistros() {
 
     const { data, error } = await supabase
@@ -255,7 +251,7 @@ async function consultarRegistros() {
         // Determinar el estado según la fecha de salida
         const estadoRegistro = registro.fecha_salida
             ? "Salida registrada"
-            : "Dentro del parqueo";
+            : "Sin registro de salida";
 
         let coincideBusqueda = true;
 
@@ -316,7 +312,7 @@ async function consultarRegistros() {
 
         const estadoRegistro = registro.fecha_salida
             ? "Salida registrada"
-            : "Dentro del parqueo";
+            : "Sin registro de salida";
 
         const fila = document.createElement("tr");
 
@@ -339,27 +335,29 @@ async function consultarRegistros() {
             fila.appendChild(celda);
         });
 
-        // Crear la celda de administración
-        const celdaAcciones = document.createElement("td");
+        const tdAcciones = document.createElement("td");
 
-        const botonEditar = document.createElement("button");
+        // Botón Modificar
+        const btnEditar = document.createElement("button");
+        btnEditar.textContent = "Modificar";
+        btnEditar.classList.add("btn", "btnEditar");
+        btnEditar.setAttribute("data-id", registro.id);
+        btnEditar.setAttribute("data-accion", "editar");
+        btnEditar.type = "button";
 
-        botonEditar.textContent = "Editar";
-        botonEditar.type = "button";
-        botonEditar.dataset.accion = "editar";
-        botonEditar.dataset.id = registro.id;
+        // Botón Eliminar
+        const btnEliminar = document.createElement("button");
+        btnEliminar.textContent = "Eliminar";
+        btnEliminar.classList.add("btn", "btnEliminar");
+        btnEliminar.setAttribute("data-id", registro.id);
+        btnEliminar.setAttribute("data-accion", "eliminar");
+        btnEliminar.type = "button";
 
-        const botonEliminar = document.createElement("button");
+        // Agregar los botones a la celda
+        tdAcciones.appendChild(btnEditar);
+        tdAcciones.appendChild(btnEliminar);
 
-        botonEliminar.textContent = "Eliminar";
-        botonEliminar.type = "button";
-        botonEliminar.dataset.accion = "eliminar";
-        botonEliminar.dataset.id = registro.id;
-
-        celdaAcciones.appendChild(botonEditar);
-        celdaAcciones.appendChild(botonEliminar);
-
-        fila.appendChild(celdaAcciones);
+        fila.appendChild(tdAcciones);
 
         tbodyRegistros.appendChild(fila);
     });
@@ -378,7 +376,6 @@ async function consultarRegistros() {
         tbodyRegistros.appendChild(fila);
     }
 }
-
 
 async function guardarRegistro() {
 
@@ -485,7 +482,6 @@ async function guardarRegistro() {
     await consultarRegistros();
 }
 
-
 async function modificarRegistro(id) {
 
     // Buscar el registro seleccionado
@@ -524,7 +520,6 @@ async function modificarRegistro(id) {
         behavior: "smooth"
     });
 }
-
 
 async function eliminarRegistro(id) {
 
@@ -583,7 +578,6 @@ async function eliminarRegistro(id) {
 
     await consultarRegistros();
 }
-
 
 function limpiarFormulario() {
 
