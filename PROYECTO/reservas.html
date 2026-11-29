@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 
@@ -8,8 +9,6 @@
     <title>Reservas | U Parking</title>
 
     <link rel="stylesheet" href="styles/estilos.css">
-    
-
 </head>
 
 <body>
@@ -19,13 +18,13 @@
         <p>Sistema de Gestión de Parqueos Universitarios</p>
     </header>
 
-     <nav>
+    <nav>
         <ul>
             <li><a href="index.html">Inicio</a></li>
             <li><a href="usuarios.html">Usuarios</a></li>
             <li><a href="vehiculos.html">Vehículos</a></li>
+            <li><a href="reservas.html">Reservas</a></li>
             <li><a href="registros.html">Registros</a></li>
-
         </ul>
     </nav>
 
@@ -35,48 +34,118 @@
             <h2>Gestión de Reservas</h2>
 
             <p>
-                En este módulo se registra la reserva de espacios de parqueo por parte de los usuarios de la universidad, indicando el usuario, el vehículo, el espacio solicitado y el horario correspondiente.
-            
+                En este módulo se registra la reserva de espacios de parqueo
+                por parte de los usuarios de la universidad, indicando el
+                usuario, el vehículo, el espacio solicitado y el horario
+                correspondiente.
             </p>
         </section>
 
         <section>
             <h2>Registrar Reserva</h2>
 
-            <form action="#" method="get">
+            <form id="formReserva">
+
+                <input type="hidden" id="txtId">
 
                 <div class="form">
-                    <label for="nombreUsuario">Nombre del usuario:</label>
-                    <input type="text" id="nombreUsuario" name="nombreUsuario" min="1" required>
+                    <label for="usuario_id">Nombre del usuario:</label>
+                    <select id="usuario_id" required>
+                        <option value="">Seleccione un usuario</option>
+                    </select>
                 </div>
 
                 <div class="form">
-                    <label for="Placa">Placa:</label>
-                    <input type="text" id="Placa" name="Placa" maxlength="07" placeholder="Ej. ABC-123" required>
+                    <label for="vehiculo_id">Placa del vehículo:</label>
+                    <select id="vehiculo_id" required>
+                        <option value="">Seleccione primero un usuario</option>
+                    </select>
                 </div>
 
                 <div class="form">
-                    <label for="idEspacio">ID del espacio:</label>
-                    <input type="text" id="Placa" name="ID del espacio" maxlength="05" placeholder="Ej. A-100" required>
+                    <label for="espacio">ID del espacio:</label>
+                    <input
+                        type="text"
+                        id="espacio"
+                        maxlength="10"
+                        placeholder="Ej. A-100"
+                        required>
                 </div>
 
                 <div class="form">
-                    <label for="fecha">Fecha de la reserva:</label>
-                    <input type="date" id="fecha" name="fecha" required>
+                    <label for="fecha_reserva">Fecha de la reserva:</label>
+                    <input
+                        type="date"
+                        id="fecha_reserva"
+                        required>
                 </div>
 
                 <div class="form">
-                    <label for="horaInicio">Hora de inicio:</label>
-                    <input type="time" id="horaInicio" name="horaInicio" required>
+                    <label for="hora_inicio">Hora de inicio:</label>
+                    <input
+                        type="time"
+                        id="hora_inicio"
+                        required>
                 </div>
 
                 <div class="form">
-                    <label for="horaFin">Hora de finalización:</label>
-                    <input type="time" id="horaFin" name="horaFin" required>
+                    <label for="hora_fin">Hora de finalización:</label>
+                    <input
+                        type="time"
+                        id="hora_fin"
+                        required>
                 </div>
 
+                <div class="form">
+                    <label for="estado">Estado de la reserva:</label>
+                    <select id="estado" required>
+                        <option value="Activa">Activa</option>
+                        <option value="Cancelada">Cancelada</option>
+                        <option value="Finalizada">Finalizada</option>
+                    </select>
+                </div>
 
-                <button class="btn" type="submit">Registrar reserva</button>
+                <button class="btn" id="btnGuardar" type="submit">
+                    Registrar reserva
+                </button>
+
+                <button class="btn" id="btnCancelar" type="button">
+                    Cancelar
+                </button>
+
+            </form>
+        </section>
+
+        <section>
+            <h2>Buscar Reservas</h2>
+
+            <form id="formBusqueda">
+
+                <div class="form">
+                    <label for="criterioBusqueda">Buscar por:</label>
+                    <select id="criterioBusqueda">
+                        <option value="usuario">Nombre del usuario</option>
+                        <option value="placa">Placa</option>
+                        <option value="espacio">Espacio</option>
+                        <option value="estado">Estado</option>
+                    </select>
+                </div>
+
+                <div class="form">
+                    <label for="valorBusqueda">Dato de búsqueda:</label>
+                    <input
+                        type="text"
+                        id="valorBusqueda"
+                        placeholder="Ingrese el dato que desea buscar">
+                </div>
+
+                <button class="btn" type="submit">
+                    Buscar
+                </button>
+
+                <button class="btn" id="btnMostrarTodos" type="button">
+                    Mostrar todos
+                </button>
 
             </form>
         </section>
@@ -85,51 +154,25 @@
             <h2>Reservas Registradas</h2>
 
             <div class="contenedor-tabla">
+
                 <table>
                     <thead>
                         <tr>
-                            <th>Nombre Usuarios</th>
+                            <th>Nombre de usuario</th>
                             <th>Placa</th>
-                            <th>ID Espacio</th>
+                            <th>Espacio</th>
                             <th>Fecha</th>
                             <th>Hora de inicio</th>
                             <th>Hora de finalización</th>
                             <th>Estado</th>
+                            <th>Acciones</th>
                         </tr>
                     </thead>
 
-                    <tbody>
-                        <tr>
-                            <td>María Rodríguez</td>
-                            <td>ABC-123</td>
-                            <td>A-101</td>
-                            <td>2026-11-02</td>
-                            <td>08:00</td>
-                            <td>10:00</td>
-                            <td>Pendiente</td>
-                        </tr>
-
-                        <tr>
-                            <td>Carlos Jiménez</td>
-                            <td>XYZ-456</td>
-                            <td>A-102</td>
-                            <td>2026-11-02</td>
-                            <td>09:00</td>
-                            <td>11:00</td>
-                            <td>Pendiente</td>
-                        </tr>
-
-                        <tr>
-                            <td>Andrea Vargas</td>
-                            <td>DEF-789</td>
-                            <td>A-103</td>
-                            <td>2026-11-03</td>
-                            <td>13:00</td>
-                            <td>15:00</td>
-                            <td>Pendiente</td>
-                        </tr>
+                    <tbody id="tbodyReservas">
                     </tbody>
                 </table>
+
             </div>
         </section>
 
@@ -138,6 +181,9 @@
     <footer>
         <p>&reg; 2026 U Parking - Proyecto curso II-51</p>
     </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="./js/reservas.js" type="module"></script>
 
 </body>
 

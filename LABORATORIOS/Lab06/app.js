@@ -27,18 +27,18 @@ const tituloForm = document.getElementById("tituloForm");
 
 //Consultar estudiantes al cargar la página
 window.onload = () => {
-  consultarEstudiantes();
+  consultarestudiantes();
 };
 //****************************************
 //Eventos
 //****************************************
-btnLoad.addEventListener("click", async () => consultarEstudiantes());
+btnLoad.addEventListener("click", async () => consultarestudiantes());
 btnAdd.addEventListener("click", async () => guardarEstudiante());
 btnClear.addEventListener("click", async () => {
   txtSearch.value = "";
 
   Swal.fire("SweetAlert2 is working!");
-  await consultarEstudiantes();
+  await consultarestudiantes();
 });
 btnCancel.addEventListener("click", async () => limpiarFormulario());
 
@@ -62,7 +62,7 @@ tbody.addEventListener("click", async (event) => {
   const id = target.getAttribute("data-id");
 
   // 1. Consultar el estudiante por su id
-  const { data, error } = await supabase.from("estudiantes").select("id,nombre,apellido,correo,carrera,fecha_nacimiento").eq("id", id).single();
+  const { data, error } = await supabase.from("estudiantes").select("id,nombre,apellido,correo,carrera,fechaNac").eq("id", id).single();
 
   if (error) {
     console.error(error);
@@ -76,7 +76,7 @@ tbody.addEventListener("click", async (event) => {
   txtApellido.value = data.apellido;
   txtCorreo.value = data.correo;
   txtCarrera.value = data.carrera;
-  txtFechaNac.value = data.fecha_nacimiento; // Asignar la fecha de nacimiento al campo correspondiente
+  txtFechaNac.value = data.fechaNac; // Asignar la fecha de nacimiento al campo correspondiente
   // 3. Cambiar el botón de agregar a actualizar
   btnAdd.textContent = "Actualizar";
   tituloForm.textContent = "Editar Estudiante";
@@ -100,14 +100,14 @@ tbody.addEventListener("click", async (event) => {
 //****************************************
 //Funciones
 //****************************************
-const consultarEstudiantes = async () => {
+const consultarestudiantes = async () => {
   // usamos el cliente de Supabase para hacer una consulta a la tabla "estudiantes"
   // json: { "data": [], "error": null }
   const search = txtSearch.value.trim() || ""; // si el valor es vacío, se asigna una cadena vacía
 
   const query = supabase
     .from("estudiantes")
-    .select("id,nombre,apellido,correo,carrera,fecha_nacimiento");
+    .select("id,nombre,apellido,correo,carrera,fechaNac");
 
   // filtros
   if (search.length > 0) {
@@ -119,7 +119,7 @@ const consultarEstudiantes = async () => {
 
   console.table(data);
   console.log("Estudiantes recibidos de Supabase:", data);
-  console.log("Fecha del primer estudiante:", data?.[0]?.fecha_nacimiento);
+  console.log("Fecha del primer estudiante:", data?.[0]?.fechaNac);
 
   if (error) {
     console.error(error);
@@ -137,8 +137,8 @@ const consultarEstudiantes = async () => {
     tr.setAttribute("data-id", r.id);
 
   
-    const fecha = r.fecha_nacimiento
-      ? r.fecha_nacimiento.split("-").reverse().join("/")
+    const fecha = r.fechaNac
+      ? r.fechaNac.split("-").reverse().join("/")
       : "Sin fecha";
 
     tr.innerHTML = `
@@ -163,10 +163,10 @@ const guardarEstudiante = async () => {
     apellido: txtApellido.value.trim(),
     correo: txtCorreo.value.trim(),
     carrera: txtCarrera.value.trim(),
-    fecha_nacimiento: txtFechaNac.value.trim(),
+    fechaNac: txtFechaNac.value.trim(),
   };
 
-  if (!estudiante.nombre || !estudiante.apellido || !estudiante.correo || !estudiante.carrera || !estudiante.fecha_nacimiento) {
+  if (!estudiante.nombre || !estudiante.apellido || !estudiante.correo || !estudiante.carrera || !estudiante.fechaNac) {
     Swal.fire("Por favor, complete todos los campos");
     return;
   }
@@ -193,7 +193,7 @@ const guardarEstudiante = async () => {
 
   Swal.fire("Estudiante guardado exitosamente");
   limpiarFormulario();
-  consultarEstudiantes();
+  consultarestudiantes();
 };
 
 const eliminarEstudiante = async (id) => {
@@ -204,7 +204,7 @@ const eliminarEstudiante = async (id) => {
     console.error(error);
     Swal.fire("Error al eliminar");
   } else {
-    consultarEstudiantes();
+    consultarestudiantes();
   }
 };
 
