@@ -1,7 +1,6 @@
 
 import { supabase } from "./supabase.js";
 
-// Referencias a los elementos HTML
 const formReserva = document.getElementById("formReserva");
 
 const usuario_id = document.getElementById("usuario_id");
@@ -23,7 +22,6 @@ const btnMostrarTodos = document.getElementById("btnMostrarTodos");
 const btnCancelar = document.getElementById("btnCancelar");
 const btnGuardar = document.getElementById("btnGuardar");
 
-// Variable para almacenar las reservas consultadas
 let reservas = [];
 
 
@@ -43,9 +41,7 @@ async function inicializar() {
     console.log("Módulo de reservas iniciado correctamente");
 }
 
-// --------------------------------------------------
 // EVENTOS
-// --------------------------------------------------
 
 // Evento para cargar los vehículos del usuario seleccionado
 usuario_id.addEventListener("change", async () => {
@@ -110,9 +106,7 @@ tbodyReservas.addEventListener("click", async (event) => {
     }
 });
 
-// --------------------------------------------------
 // FUNCIONES
-// --------------------------------------------------
 
 
 // Función para cargar los usuarios en el selector
@@ -623,15 +617,11 @@ function limpiarFormulario() {
 
     formReserva.reset();
 
-    // Limpiar el identificador de edición
     txtId.value = "";
 
-    // Restablecer el selector de vehículos
     vehiculo_id.innerHTML = '<option value="">Seleccione primero un usuario</option>';
 
-    // Restablecer el estado de la reserva
     estado.value = "Activa";
 
-    // Restablecer el texto del botón
     btnGuardar.textContent = "Registrar reserva";
 }

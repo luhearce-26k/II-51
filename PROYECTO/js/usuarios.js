@@ -2,13 +2,13 @@
 import { supabase } from "./supabase.js";
 
 
-// Campo de búsqueda
+
 const criterioBusqueda = document.getElementById("criterioBusqueda");
 const valorBusqueda = document.getElementById("valorBusqueda");
 const formBusqueda = document.getElementById("formBusqueda");
 const btnMostrarTodos = document.getElementById("btnMostrarTodos");
 
-// Formulario de edición
+
 const txtId = document.getElementById("txtId");
 const nombreEditar = document.getElementById("nombreEditar");
 const apellidoEditar = document.getElementById("apellidoEditar");
@@ -22,7 +22,7 @@ const formularioEdicion = document.getElementById("formularioEdicion");
 const seccionEdicion = document.getElementById("seccionEdicion");
 const btnCancelar = document.getElementById("btnCancelar");
 
-// Tabla
+
 const tbody = document.getElementById("tbodyUsuarios");
 
 

@@ -1,7 +1,6 @@
 
 import { supabase } from "./supabase.js";
 
-// Referencias a los elementos HTML
 const formVehiculo = document.getElementById("formVehiculo");
 const usuario_id = document.getElementById("usuario_id");
 const placa = document.getElementById("placa");
@@ -21,7 +20,6 @@ const btnMostrarTodos = document.getElementById("btnMostrarTodos");
 const btnCancelar = document.getElementById("btnCancelar");
 const btnGuardar = document.getElementById("btnGuardar");
 
-// Variable para almacenar los vehículos consultados
 let vehiculos = [];
 
 // Eventos
