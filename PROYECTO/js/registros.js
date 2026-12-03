@@ -22,21 +22,14 @@ const btnMostrarTodos = document.getElementById("btnMostrarTodos");
 
 const tbodyRegistros = document.getElementById("tbodyRegistros");
 
-
 let registros = [];
 
 async function inicializar() {
-
     fecha_entrada.value = obtenerFechaActual();
-
     await cargarVehiculos();
-
     await consultarRegistros();
 }
 
-// EVENTOS
-
-// Registros
 formRegistro.addEventListener("submit", function(event) {
     event.preventDefault();
     guardarRegistro();
@@ -48,9 +41,7 @@ formBusqueda.addEventListener("submit", function(event) {
 });
 
 btnMostrarTodos.addEventListener("click", function() {
-
     formBusqueda.reset();
-
     consultarRegistros();
 });
 
@@ -59,12 +50,9 @@ btnCancelar.addEventListener("click", function() {
 });
 
 tbodyRegistros.addEventListener("click", function(event) {
-
     const boton = event.target.closest("button");
 
-    if (!boton) {
-        return;
-    }
+    if (!boton) return;
 
     const id = Number(boton.dataset.id);
 
@@ -77,11 +65,7 @@ tbodyRegistros.addEventListener("click", function(event) {
     }
 });
 
-// FUNCIONES
-
-
 function obtenerFechaActual() {
-
     const fecha = new Date();
 
     fecha.setMinutes(fecha.getMinutes() - fecha.getTimezoneOffset());
@@ -89,12 +73,8 @@ function obtenerFechaActual() {
     return fecha.toISOString().slice(0, 16);
 }
 
-
 function convertirFechaLocal(fecha) {
-
-    if (!fecha) {
-        return "";
-    }
+    if (!fecha) return "";
 
     const fechaLocal = new Date(fecha);
 
@@ -105,12 +85,8 @@ function convertirFechaLocal(fecha) {
     return fechaLocal.toISOString().slice(0, 16);
 }
 
-
 function mostrarFecha(fecha) {
-
-    if (!fecha) {
-        return "-";
-    }
+    if (!fecha) return "-";
 
     return new Date(fecha).toLocaleString("es-CR", {
         dateStyle: "short",
@@ -119,7 +95,6 @@ function mostrarFecha(fecha) {
 }
 
 async function cargarVehiculos(idSeleccionado = "") {
-
     const { data, error } = await supabase
         .from("vehiculos")
         .select(`
@@ -135,8 +110,7 @@ async function cargarVehiculos(idSeleccionado = "") {
         .order("placa", { ascending: true });
 
     if (error) {
-
-        console.error("Error al cargar vehículos:", error);
+        console.error(error);
 
         Swal.fire(
             "Error",
@@ -144,7 +118,7 @@ async function cargarVehiculos(idSeleccionado = "") {
             "error"
         );
 
-        return;
+        return false;
     }
 
     vehiculo_id.innerHTML = `
@@ -152,7 +126,6 @@ async function cargarVehiculos(idSeleccionado = "") {
     `;
 
     data.forEach(function(vehiculo) {
-
         const usuario = vehiculo.usuarios;
 
         const nombreUsuario = usuario
@@ -169,13 +142,14 @@ async function cargarVehiculos(idSeleccionado = "") {
         vehiculo_id.appendChild(opcion);
     });
 
-    if (idSeleccionado) {
-        vehiculo_id.value = idSeleccionado;
+    if (idSeleccionado !== "") {
+        vehiculo_id.value = String(idSeleccionado);
     }
+
+    return true;
 }
 
 async function consultarRegistros() {
-
     const { data, error } = await supabase
         .from("registros")
         .select(`
@@ -197,8 +171,7 @@ async function consultarRegistros() {
         .order("fecha_entrada", { ascending: false });
 
     if (error) {
-
-        console.error("Error al consultar registros:", error);
+        console.error(error);
 
         Swal.fire(
             "Error",
@@ -217,7 +190,6 @@ async function consultarRegistros() {
     const estado = estadoBusqueda.value;
 
     const registrosFiltrados = registros.filter(function(registro) {
-
         const vehiculo = registro.vehiculos;
         const usuario = vehiculo?.usuarios;
 
@@ -226,7 +198,6 @@ async function consultarRegistros() {
             : "";
 
         const placa = vehiculo?.placa?.toLowerCase() || "";
-
         const espacioRegistro = registro.espacio.toLowerCase();
 
         const estadoRegistro = registro.fecha_salida
@@ -236,7 +207,6 @@ async function consultarRegistros() {
         let coincideBusqueda = true;
 
         if (valor !== "") {
-
             if (criterio === "usuario") {
                 coincideBusqueda = nombreUsuario.includes(valor);
             }
@@ -253,7 +223,6 @@ async function consultarRegistros() {
         let coincideFecha = true;
 
         if (fecha !== "") {
-
             const fechaRegistro = convertirFechaLocal(
                 registro.fecha_entrada
             ).substring(0, 10);
@@ -270,12 +239,9 @@ async function consultarRegistros() {
         return coincideBusqueda && coincideFecha && coincideEstado;
     });
 
-
     tbodyRegistros.innerHTML = "";
 
-
     registrosFiltrados.forEach(function(registro) {
-
         const vehiculo = registro.vehiculos;
         const usuario = vehiculo?.usuarios;
 
@@ -303,11 +269,8 @@ async function consultarRegistros() {
         ];
 
         datos.forEach(function(dato) {
-
             const celda = document.createElement("td");
-
             celda.textContent = dato;
-
             fila.appendChild(celda);
         });
 
@@ -316,15 +279,15 @@ async function consultarRegistros() {
         const btnEditar = document.createElement("button");
         btnEditar.textContent = "Modificar";
         btnEditar.classList.add("btn", "btnEditar");
-        btnEditar.setAttribute("data-id", registro.id);
-        btnEditar.setAttribute("data-accion", "editar");
+        btnEditar.dataset.id = registro.id;
+        btnEditar.dataset.accion = "editar";
         btnEditar.type = "button";
 
         const btnEliminar = document.createElement("button");
         btnEliminar.textContent = "Eliminar";
         btnEliminar.classList.add("btn", "btnEliminar");
-        btnEliminar.setAttribute("data-id", registro.id);
-        btnEliminar.setAttribute("data-accion", "eliminar");
+        btnEliminar.dataset.id = registro.id;
+        btnEliminar.dataset.accion = "eliminar";
         btnEliminar.type = "button";
 
         tdAcciones.appendChild(btnEditar);
@@ -335,9 +298,7 @@ async function consultarRegistros() {
         tbodyRegistros.appendChild(fila);
     });
 
-
     if (registrosFiltrados.length === 0) {
-
         const fila = document.createElement("tr");
         const celda = document.createElement("td");
 
@@ -350,33 +311,25 @@ async function consultarRegistros() {
 }
 
 async function guardarRegistro() {
-
     const idVehiculo = Number(vehiculo_id.value);
 
     const datosRegistro = {
-
         vehiculo_id: idVehiculo,
-
         espacio: espacio.value.trim().toUpperCase(),
-
         fecha_entrada: fecha_entrada.value
             ? new Date(fecha_entrada.value).toISOString()
             : null,
-
         fecha_salida: fecha_salida.value
             ? new Date(fecha_salida.value).toISOString()
             : null,
-
         observaciones: observaciones.value.trim() || null
     };
-
 
     if (
         !idVehiculo ||
         !datosRegistro.espacio ||
         !datosRegistro.fecha_entrada
     ) {
-
         Swal.fire(
             "Atención",
             "Complete el vehículo, el espacio y la fecha de entrada.",
@@ -386,13 +339,11 @@ async function guardarRegistro() {
         return;
     }
 
-
     if (
         datosRegistro.fecha_salida &&
         new Date(datosRegistro.fecha_salida) <=
         new Date(datosRegistro.fecha_entrada)
     ) {
-
         Swal.fire(
             "Atención",
             "La fecha de salida debe ser posterior a la fecha de entrada.",
@@ -402,46 +353,50 @@ async function guardarRegistro() {
         return;
     }
 
-
     let resultado;
 
-    if (txtId.value !== "") {
-
+    if (txtId.value.trim() !== "") {
         resultado = await supabase
             .from("registros")
             .update(datosRegistro)
-            .eq("id", Number(txtId.value));
-
+            .eq("id", Number(txtId.value))
+            .select();
     } else {
-
         resultado = await supabase
             .from("registros")
-            .insert([datosRegistro]);
+            .insert([datosRegistro])
+            .select();
     }
 
-
     if (resultado.error) {
-
-        console.error("Error al guardar registro:", resultado.error);
+        console.error(resultado.error);
 
         Swal.fire(
             "Error",
-            "No se pudo guardar el registro.",
+            resultado.error.message,
             "error"
         );
 
         return;
     }
 
+    if (!resultado.data || resultado.data.length === 0) {
+        Swal.fire(
+            "Error",
+            "No se pudo actualizar el registro. Verifique los permisos de Supabase y el ID seleccionado.",
+            "error"
+        );
+
+        return;
+    }
 
     Swal.fire(
         "Correcto",
         txtId.value !== ""
-            ? "El registro fue actualizado."
+            ? "El registro fue actualizado correctamente."
             : "El ingreso fue registrado correctamente.",
         "success"
     );
-
 
     limpiarFormulario();
 
@@ -449,72 +404,62 @@ async function guardarRegistro() {
 }
 
 async function modificarRegistro(id) {
+    const { data: registro, error } = await supabase
+        .from("registros")
+        .select("*")
+        .eq("id", id)
+        .single();
 
-    const registro = registros.find(function(item) {
-        return item.id === id;
-    });
+    if (error || !registro) {
+        console.error(error);
 
-    if (!registro) {
+        Swal.fire(
+            "Error",
+            "No se pudo obtener la información del registro.",
+            "error"
+        );
+
         return;
     }
 
-    await cargarVehiculos(registro.vehiculo_id);
+    const vehiculosCargados = await cargarVehiculos(registro.vehiculo_id);
+
+    if (!vehiculosCargados) return;
 
     txtId.value = registro.id;
-
-    vehiculo_id.value = registro.vehiculo_id;
-
+    vehiculo_id.value = String(registro.vehiculo_id);
     espacio.value = registro.espacio;
-
-    fecha_entrada.value = convertirFechaLocal(
-        registro.fecha_entrada
-    );
-
-    fecha_salida.value = convertirFechaLocal(
-        registro.fecha_salida
-    );
-
+    fecha_entrada.value = convertirFechaLocal(registro.fecha_entrada);
+    fecha_salida.value = convertirFechaLocal(registro.fecha_salida);
     observaciones.value = registro.observaciones || "";
 
     btnGuardar.textContent = "Guardar cambios";
 
     formRegistro.scrollIntoView({
-        behavior: "smooth"
+        behavior: "smooth",
+        block: "center"
     });
 }
 
 async function eliminarRegistro(id) {
-
     const confirmacion = await Swal.fire({
-
         title: "¿Eliminar registro?",
-
         text: "Esta acción eliminará el registro seleccionado.",
-
         icon: "warning",
-
         showCancelButton: true,
-
         confirmButtonText: "Sí, eliminar",
-
         cancelButtonText: "Cancelar"
     });
 
-
-    if (!confirmacion.isConfirmed) {
-        return;
-    }
-
+    if (!confirmacion.isConfirmed) return;
 
     const { error } = await supabase
         .from("registros")
         .delete()
         .eq("id", id);
 
-
     if (error) {
-
-        console.error("Error al eliminar registro:", error);
+        console.error(error);
 
         Swal.fire(
             "Error",
@@ -525,13 +470,11 @@ async function eliminarRegistro(id) {
         return;
     }
 
-
     Swal.fire(
         "Eliminado",
         "El registro fue eliminado correctamente.",
         "success"
     );
-
 
     if (Number(txtId.value) === id) {
         limpiarFormulario();
@@ -541,7 +484,6 @@ async function eliminarRegistro(id) {
 }
 
 function limpiarFormulario() {
-
     formRegistro.reset();
 
     txtId.value = "";
@@ -552,4 +494,5 @@ function limpiarFormulario() {
 
     vehiculo_id.value = "";
 }
+
 inicializar();
