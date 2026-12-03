@@ -22,24 +22,23 @@ const btnMostrarTodos = document.getElementById("btnMostrarTodos");
 
 const tbodyRegistros = document.getElementById("tbodyRegistros");
 
-// Variable para almacenar los registros consultados
+
 let registros = [];
 
 async function inicializar() {
 
-    // Colocar la fecha y hora actual como valor inicial
+    // Colocar fecha y hora actual como valor inicial
     fecha_entrada.value = obtenerFechaActual();
 
-    // Cargar los vehículos disponibles
+    // Cargar vehículos disponibles
     await cargarVehiculos();
 
-    // Consultar el historial de registros
+    // Consultar historial de registros
     await consultarRegistros();
 }
 
-// ==========================================
 // EVENTOS
-// ==========================================
+
 
 // Registrar un ingreso o guardar modificaciones
 formRegistro.addEventListener("submit", function(event) {
@@ -86,9 +85,8 @@ tbodyRegistros.addEventListener("click", function(event) {
     }
 });
 
-// ==========================================
 // FUNCIONES
-// ==========================================
+
 
 // Obtener la fecha y hora actual en formato datetime-local
 function obtenerFechaActual() {
