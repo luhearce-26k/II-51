@@ -28,13 +28,11 @@ window.addEventListener("load", async () => {
     await consultarVehiculos();
 });
 
-// Evento para registrar o modificar un vehículo
 formVehiculo.addEventListener("submit", async (event) => {
     event.preventDefault();
     await guardarVehiculo();
 });
 
-// Evento para buscar vehículos
 formBusqueda.addEventListener("submit", async (event) => {
     event.preventDefault();
 
@@ -44,18 +42,15 @@ formBusqueda.addEventListener("submit", async (event) => {
     );
 });
 
-// Evento para mostrar todos los vehículos
 btnMostrarTodos.addEventListener("click", async () => {
     valorBusqueda.value = "";
     await consultarVehiculos();
 });
 
-// Evento para cancelar la edición
 btnCancelar.addEventListener("click", () => {
     limpiarFormulario();
 });
 
-// Eventos para editar y eliminar vehículos
 tbodyVehiculos.addEventListener("click", async (event) => {
 
     const boton = event.target.closest("button");
@@ -76,7 +71,6 @@ tbodyVehiculos.addEventListener("click", async (event) => {
 });
 
 
-// Función para cargar los usuarios en el selector
 async function cargarUsuarios() {
 
     const { data, error } = await supabase
@@ -89,10 +83,8 @@ async function cargarUsuarios() {
         return;
     }
 
-    // Limpiar las opciones anteriores
     usuario_id.innerHTML = '<option value="">Seleccione un usuario</option>';
 
-    // Agregar cada usuario al selector
     data.forEach((usuario) => {
 
         const opcion = document.createElement("option");
@@ -105,7 +97,6 @@ async function cargarUsuarios() {
 }
 
 
-// Función para consultar los vehículos
 async function consultarVehiculos(valor = "", criterio = "") {
 
     const { data, error } = await supabase
@@ -132,10 +123,8 @@ async function consultarVehiculos(valor = "", criterio = "") {
         return;
     }
 
-    // Guardar los vehículos consultados
     vehiculos = data || [];
 
-    // Aplicar el filtro de búsqueda
     let resultado = vehiculos;
 
     if (valor !== "") {
@@ -164,10 +153,8 @@ async function consultarVehiculos(valor = "", criterio = "") {
         });
     }
 
-    // Limpiar la tabla antes de mostrar los resultados
     tbodyVehiculos.innerHTML = "";
 
-    // Recorrer los vehículos y crear las filas
     resultado.forEach((vehiculo) => {
 
         const fila = document.createElement("tr");
@@ -176,7 +163,6 @@ async function consultarVehiculos(valor = "", criterio = "") {
             ? `${vehiculo.usuarios.nombre} ${vehiculo.usuarios.apellido}`
             : "Sin usuario";
 
-        // Crear las celdas de información
         const datos = [
             nombreUsuario,
             vehiculo.placa,
@@ -194,7 +180,6 @@ async function consultarVehiculos(valor = "", criterio = "") {
             fila.appendChild(celda);
         });
 
-        // Crear la celda de acciones
         const celdaAcciones = document.createElement("td");
 
         const btnEditar = document.createElement("button");
@@ -217,7 +202,6 @@ async function consultarVehiculos(valor = "", criterio = "") {
         tbodyVehiculos.appendChild(fila);
     });
 
-    // Informar si no existen resultados
     if (resultado.length === 0) {
 
         const fila = document.createElement("tr");
@@ -232,10 +216,8 @@ async function consultarVehiculos(valor = "", criterio = "") {
 }
 
 
-// Función para registrar o modificar un vehículo
 async function guardarVehiculo() {
 
-    // Obtener los datos del formulario
     const vehiculo = {
         usuario_id: Number(usuario_id.value),
         placa: placa.value.trim().toUpperCase(),
@@ -245,7 +227,6 @@ async function guardarVehiculo() {
         tipo: tipo.value
     };
 
-    // Validar los campos obligatorios
     if (!vehiculo.usuario_id || !vehiculo.placa || !vehiculo.marca) {
 
         Swal.fire("Atención", "Complete los campos obligatorios.", "warning");
@@ -254,7 +235,6 @@ async function guardarVehiculo() {
 
     let error;
 
-    // Si existe un ID, se modifica el vehículo
     if (txtId.value !== "") {
 
         const respuesta = await supabase
@@ -266,7 +246,6 @@ async function guardarVehiculo() {
 
     } else {
 
-        // Si no existe un ID, se registra un vehículo nuevo
         const respuesta = await supabase
             .from("vehiculos")
             .insert([vehiculo]);
@@ -295,13 +274,11 @@ async function guardarVehiculo() {
         "success"
     );
 
-    // Limpiar el formulario y actualizar la tabla
     limpiarFormulario();
     await consultarVehiculos();
 }
 
 
-// Función para cargar los datos de un vehículo en el formulario
 async function modificarVehiculo(id) {
 
     const vehiculo = vehiculos.find((elemento) => elemento.id === Number(id));
@@ -311,7 +288,6 @@ async function modificarVehiculo(id) {
         return;
     }
 
-    // Colocar los datos del vehículo en los campos
     txtId.value = vehiculo.id;
     usuario_id.value = vehiculo.usuario_id;
     placa.value = vehiculo.placa;
@@ -320,15 +296,12 @@ async function modificarVehiculo(id) {
     color.value = vehiculo.color || "";
     tipo.value = vehiculo.tipo || "Automóvil";
 
-    // Cambiar el texto del botón
     btnGuardar.textContent = "Guardar cambios";
 
-    // Desplazarse hacia el formulario
     formVehiculo.scrollIntoView({ behavior: "smooth" });
 }
 
 
-// Función para eliminar un vehículo
 async function eliminarVehiculo(id) {
 
     const vehiculo = vehiculos.find((elemento) => elemento.id === Number(id));
@@ -369,7 +342,6 @@ async function eliminarVehiculo(id) {
 }
 
 
-// Función para limpiar el formulario
 function limpiarFormulario() {
 
     formVehiculo.reset();

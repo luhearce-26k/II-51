@@ -25,17 +25,14 @@ const btnGuardar = document.getElementById("btnGuardar");
 let reservas = [];
 
 
-// Ejecutar la inicialización
 inicializar();
 
 async function inicializar() {
 
     console.log("Iniciando módulo de reservas...");
 
-    // Cargar los usuarios registrados
     await cargarUsuarios();
 
-    // Consultar las reservas existentes
     await consultarReservas();
 
     console.log("Módulo de reservas iniciado correctamente");
@@ -43,7 +40,6 @@ async function inicializar() {
 
 // EVENTOS
 
-// Evento para cargar los vehículos del usuario seleccionado
 usuario_id.addEventListener("change", async () => {
 
     console.log("Usuario seleccionado:", usuario_id.value);
@@ -51,7 +47,6 @@ usuario_id.addEventListener("change", async () => {
     await cargarVehiculos(usuario_id.value);
 });
 
-// Evento para registrar o modificar una reserva
 formReserva.addEventListener("submit", async (event) => {
 
     event.preventDefault();
@@ -59,7 +54,6 @@ formReserva.addEventListener("submit", async (event) => {
     await guardarReserva();
 });
 
-// Evento para buscar reservas
 formBusqueda.addEventListener("submit", async (event) => {
 
     event.preventDefault();
@@ -70,7 +64,6 @@ formBusqueda.addEventListener("submit", async (event) => {
     );
 });
 
-// Evento para mostrar todas las reservas
 btnMostrarTodos.addEventListener("click", async () => {
 
     valorBusqueda.value = "";
@@ -78,13 +71,11 @@ btnMostrarTodos.addEventListener("click", async () => {
     await consultarReservas();
 });
 
-// Evento para cancelar la edición
 btnCancelar.addEventListener("click", () => {
 
     limpiarFormulario();
 });
 
-// Eventos para editar y eliminar reservas
 tbodyReservas.addEventListener("click", async (event) => {
 
     const boton = event.target.closest("button");
@@ -109,7 +100,6 @@ tbodyReservas.addEventListener("click", async (event) => {
 // FUNCIONES
 
 
-// Función para cargar los usuarios en el selector
 async function cargarUsuarios() {
 
     console.log("Consultando usuarios...");
@@ -134,10 +124,8 @@ async function cargarUsuarios() {
 
     console.log("Usuarios encontrados:", data);
 
-    // Limpiar las opciones anteriores
     usuario_id.innerHTML = '<option value="">Seleccione un usuario</option>';
 
-    // Agregar los usuarios al selector
     data.forEach((usuario) => {
 
         const opcion = document.createElement("option");
@@ -148,7 +136,6 @@ async function cargarUsuarios() {
         usuario_id.appendChild(opcion);
     });
 
-    // Informar si no existen usuarios
     if (data.length === 0) {
 
         usuario_id.innerHTML = '<option value="">No hay usuarios registrados</option>';
@@ -156,12 +143,10 @@ async function cargarUsuarios() {
 }
 
 
-// Función para cargar los vehículos de un usuario
 async function cargarVehiculos(idUsuario, idVehiculo = "") {
 
     console.log("Consultando vehículos del usuario:", idUsuario);
 
-    // Limpiar el selector de vehículos
     vehiculo_id.innerHTML = '<option value="">Seleccione un vehículo</option>';
 
     if (idUsuario === "") {
@@ -171,7 +156,6 @@ async function cargarVehiculos(idUsuario, idVehiculo = "") {
         return;
     }
 
-    // Consultar los vehículos asociados al usuario seleccionado
     const { data, error } = await supabase
         .from("vehiculos")
         .select("id, placa, marca, modelo")
@@ -193,7 +177,6 @@ async function cargarVehiculos(idUsuario, idVehiculo = "") {
 
     console.log("Vehículos encontrados:", data);
 
-    // Agregar los vehículos encontrados
     data.forEach((vehiculo) => {
 
         const opcion = document.createElement("option");
@@ -204,13 +187,11 @@ async function cargarVehiculos(idUsuario, idVehiculo = "") {
         vehiculo_id.appendChild(opcion);
     });
 
-    // Seleccionar un vehículo cuando se modifica una reserva
     if (idVehiculo !== "") {
 
         vehiculo_id.value = idVehiculo;
     }
 
-    // Informar si el usuario no tiene vehículos
     if (data.length === 0) {
 
         vehiculo_id.innerHTML = '<option value="">Este usuario no tiene vehículos registrados</option>';
@@ -218,7 +199,6 @@ async function cargarVehiculos(idUsuario, idVehiculo = "") {
 }
 
 
-// Función para consultar las reservas
 async function consultarReservas(valor = "", criterio = "") {
 
     console.log("Consultando reservas...");
@@ -258,12 +238,10 @@ async function consultarReservas(valor = "", criterio = "") {
         return;
     }
 
-    // Guardar las reservas consultadas
     reservas = data || [];
 
     console.log("Reservas encontradas:", reservas);
 
-    // Aplicar el filtro de búsqueda
     let resultado = reservas;
 
     if (valor !== "") {
@@ -304,10 +282,8 @@ async function consultarReservas(valor = "", criterio = "") {
         });
     }
 
-    // Limpiar la tabla antes de mostrar los resultados
     tbodyReservas.innerHTML = "";
 
-    // Recorrer las reservas y crear las filas
     resultado.forEach((reserva) => {
 
         const fila = document.createElement("tr");
@@ -320,11 +296,9 @@ async function consultarReservas(valor = "", criterio = "") {
             ? reserva.vehiculos.placa
             : "Sin vehículo";
 
-        // Formatear las horas para mostrarlas
         const inicio = reserva.hora_inicio.substring(0, 5);
         const fin = reserva.hora_fin.substring(0, 5);
 
-        // Datos que se mostrarán en la tabla
         const datos = [
             nombreUsuario,
             placaVehiculo,
@@ -335,7 +309,6 @@ async function consultarReservas(valor = "", criterio = "") {
             reserva.estado
         ];
 
-        // Crear las celdas de información
         datos.forEach((dato) => {
 
             const celda = document.createElement("td");
@@ -345,7 +318,6 @@ async function consultarReservas(valor = "", criterio = "") {
             fila.appendChild(celda);
         });
 
-        // Crear la celda de acciones
         const celdaAcciones = document.createElement("td");
 
         const btnEditar = document.createElement("button");
@@ -370,7 +342,6 @@ async function consultarReservas(valor = "", criterio = "") {
         tbodyReservas.appendChild(fila);
     });
 
-    // Informar si no existen resultados
     if (resultado.length === 0) {
 
         const fila = document.createElement("tr");
@@ -388,10 +359,8 @@ async function consultarReservas(valor = "", criterio = "") {
 }
 
 
-// Función para registrar o modificar una reserva
 async function guardarReserva() {
 
-    // Obtener los datos del formulario
     const reserva = {
 
         usuario_id: Number(usuario_id.value),
@@ -409,7 +378,6 @@ async function guardarReserva() {
         estado: estado.value
     };
 
-    // Validar los campos obligatorios
     if (
         !reserva.usuario_id ||
         !reserva.vehiculo_id ||
@@ -428,7 +396,6 @@ async function guardarReserva() {
         return;
     }
 
-    // Validar que la hora final sea posterior a la hora inicial
     if (reserva.hora_fin <= reserva.hora_inicio) {
 
         Swal.fire(
@@ -440,7 +407,6 @@ async function guardarReserva() {
         return;
     }
 
-    // Verificar que el vehículo pertenezca al usuario seleccionado
     const { data: vehiculoSeleccionado, error: errorVehiculo } = await supabase
         .from("vehiculos")
         .select("id")
@@ -463,7 +429,6 @@ async function guardarReserva() {
 
     let error;
 
-    // Si existe un ID, se modifica la reserva
     if (txtId.value !== "") {
 
         const respuesta = await supabase
@@ -475,7 +440,6 @@ async function guardarReserva() {
 
     } else {
 
-        // Si no existe un ID, se registra una reserva nueva
         const respuesta = await supabase
             .from("reservas")
             .insert([reserva]);
@@ -504,14 +468,12 @@ async function guardarReserva() {
         "success"
     );
 
-    // Limpiar el formulario y actualizar la tabla
     limpiarFormulario();
 
     await consultarReservas();
 }
 
 
-// Función para cargar los datos de una reserva en el formulario
 async function modificarReserva(id) {
 
     const reserva = reservas.find((elemento) => elemento.id === Number(id));
@@ -527,12 +489,10 @@ async function modificarReserva(id) {
         return;
     }
 
-    // Cargar los datos de la reserva
     txtId.value = reserva.id;
 
     usuario_id.value = reserva.usuario_id;
 
-    // Cargar los vehículos del usuario y seleccionar el correspondiente
     await cargarVehiculos(
         reserva.usuario_id,
         String(reserva.vehiculo_id)
@@ -548,15 +508,12 @@ async function modificarReserva(id) {
 
     estado.value = reserva.estado;
 
-    // Cambiar el texto del botón
     btnGuardar.textContent = "Guardar cambios";
 
-    // Desplazarse hacia el formulario
     formReserva.scrollIntoView({ behavior: "smooth" });
 }
 
 
-// Función para eliminar una reserva
 async function eliminarReserva(id) {
 
     const reserva = reservas.find((elemento) => elemento.id === Number(id));
@@ -612,7 +569,6 @@ async function eliminarReserva(id) {
 }
 
 
-// Función para limpiar el formulario
 function limpiarFormulario() {
 
     formReserva.reset();

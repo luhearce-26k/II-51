@@ -34,7 +34,6 @@ window.onload = () => {
 // Eventos
 
 
-// Buscar usuarios
 formBusqueda.addEventListener("submit", async (event) => {
     event.preventDefault();
 
@@ -49,7 +48,6 @@ formBusqueda.addEventListener("submit", async (event) => {
     await consultarUsuarios(valor, criterio);
 });
 
-// Mostrar todos los usuarios
 btnMostrarTodos.addEventListener("click", async () => {
     criterioBusqueda.value = "";
     valorBusqueda.value = "";
@@ -57,31 +55,26 @@ btnMostrarTodos.addEventListener("click", async () => {
     await consultarUsuarios();
 });
 
-// Guardar cambios
 formularioEdicion.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     await guardarCambios();
 });
 
-// Cancelar edición
 btnCancelar.addEventListener("click", () => {
     cancelarEdicion();
 });
 
-// Eventos de la tabla
 tbody.addEventListener("click", async (event) => {
 
     const target = event.target;
 
-    // Editar usuario
     if (target.classList.contains("btnEditar")) {
         const id = target.getAttribute("data-id");
 
         await modificarUsuario(id);
     }
 
-    // Eliminar usuario
     if (target.classList.contains("btnEliminar")) {
         const id = target.getAttribute("data-id");
 
@@ -89,11 +82,8 @@ tbody.addEventListener("click", async (event) => {
     }
 });
 
-//****************************************
 // Funciones
-//****************************************
 
-// Consultar usuarios
 const consultarUsuarios = async (valor = "", criterio = "") => {
 
     // Consultamos los usuarios de Supabase
@@ -108,7 +98,6 @@ const consultarUsuarios = async (valor = "", criterio = "") => {
         return;
     }
 
-    // Aplicar filtro de búsqueda
     let usuarios = data;
 
     if (valor.length > 0) {
@@ -131,10 +120,8 @@ const consultarUsuarios = async (valor = "", criterio = "") => {
         }
     }
 
-    // Limpiar tabla
     tbody.innerHTML = "";
 
-    // Llenar tabla con los usuarios
     usuarios.forEach((u) => {
 
         const tr = document.createElement("tr");
@@ -156,7 +143,6 @@ const consultarUsuarios = async (valor = "", criterio = "") => {
             tr.appendChild(td);
         });
 
-        // Columna de acciones
         const tdAcciones = document.createElement("td");
 
         const btnEditar = document.createElement("button");
@@ -202,7 +188,6 @@ const consultarUsuarios = async (valor = "", criterio = "") => {
 
 const modificarUsuario = async (id) => {
 
-    // Consultar usuario por su ID
     const { data, error } = await supabase
         .from("usuarios")
         .select("id,nombre,apellido,correo,carrera,fecha_nacimiento,rol,estado")
@@ -215,7 +200,6 @@ const modificarUsuario = async (id) => {
         return;
     }
 
-    // Llenar formulario con los datos obtenidos
     txtId.value = data.id;
     nombreEditar.value = data.nombre;
     apellidoEditar.value = data.apellido;
@@ -225,7 +209,6 @@ const modificarUsuario = async (id) => {
     rolEditar.value = data.rol;
     estadoEditar.value = data.estado;
 
-    // Mostrar formulario de edición
     seccionEdicion.hidden = false;
 
     seccionEdicion.scrollIntoView({
@@ -236,7 +219,6 @@ const modificarUsuario = async (id) => {
 
 const guardarCambios = async () => {
 
-    // Obtener datos del formulario
     const usuario = {
         nombre: nombreEditar.value.trim(),
         apellido: apellidoEditar.value.trim(),
@@ -247,7 +229,6 @@ const guardarCambios = async () => {
         estado: estadoEditar.value
     };
 
-    // Validar campos obligatorios
     if (!usuario.nombre || !usuario.apellido || !usuario.correo) {
         Swal.fire(
             "Campos incompletos",
@@ -257,7 +238,6 @@ const guardarCambios = async () => {
         return;
     }
 
-    // Actualizar usuario en Supabase
     const { error } = await supabase
         .from("usuarios")
         .update(usuario)
@@ -293,7 +273,6 @@ const cancelarEdicion = () => {
 
 const eliminarUsuario = async (id) => {
 
-    // Consultar nombre del usuario
     const { data, error: errorConsulta } = await supabase
         .from("usuarios")
         .select("nombre,apellido")
@@ -308,7 +287,6 @@ const eliminarUsuario = async (id) => {
 
     const nombreCompleto = `${data.nombre} ${data.apellido}`;
 
-    // Confirmar eliminación
     const resultado = await Swal.fire({
         title: "¿Está seguro?",
         text: `¿Desea eliminar a ${nombreCompleto}?`,
@@ -320,7 +298,6 @@ const eliminarUsuario = async (id) => {
 
     if (!resultado.isConfirmed) return;
 
-    // Eliminar usuario de Supabase
     const { error } = await supabase
         .from("usuarios")
         .delete()

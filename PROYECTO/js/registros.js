@@ -27,32 +27,26 @@ let registros = [];
 
 async function inicializar() {
 
-    // Colocar fecha y hora actual como valor inicial
     fecha_entrada.value = obtenerFechaActual();
 
-    // Cargar vehículos disponibles
     await cargarVehiculos();
 
-    // Consultar historial de registros
     await consultarRegistros();
 }
 
 // EVENTOS
 
-
-// Registrar un ingreso o guardar modificaciones
+// Registros
 formRegistro.addEventListener("submit", function(event) {
     event.preventDefault();
     guardarRegistro();
 });
 
-// Buscar registros
 formBusqueda.addEventListener("submit", function(event) {
     event.preventDefault();
     consultarRegistros();
 });
 
-// Mostrar todos los registros
 btnMostrarTodos.addEventListener("click", function() {
 
     formBusqueda.reset();
@@ -60,12 +54,10 @@ btnMostrarTodos.addEventListener("click", function() {
     consultarRegistros();
 });
 
-// Cancelar el formulario
 btnCancelar.addEventListener("click", function() {
     limpiarFormulario();
 });
 
-// Detectar los botones de editar y eliminar
 tbodyRegistros.addEventListener("click", function(event) {
 
     const boton = event.target.closest("button");
@@ -88,7 +80,6 @@ tbodyRegistros.addEventListener("click", function(event) {
 // FUNCIONES
 
 
-// Obtener la fecha y hora actual en formato datetime-local
 function obtenerFechaActual() {
 
     const fecha = new Date();
@@ -99,7 +90,6 @@ function obtenerFechaActual() {
 }
 
 
-// Convertir una fecha de Supabase a formato datetime-local
 function convertirFechaLocal(fecha) {
 
     if (!fecha) {
@@ -116,7 +106,6 @@ function convertirFechaLocal(fecha) {
 }
 
 
-// Mostrar una fecha con formato legible
 function mostrarFecha(fecha) {
 
     if (!fecha) {
@@ -158,12 +147,10 @@ async function cargarVehiculos(idSeleccionado = "") {
         return;
     }
 
-    // Limpiar las opciones anteriores
     vehiculo_id.innerHTML = `
         <option value="">Seleccione un vehículo</option>
     `;
 
-    // Agregar los vehículos al selector
     data.forEach(function(vehiculo) {
 
         const usuario = vehiculo.usuarios;
@@ -182,7 +169,6 @@ async function cargarVehiculos(idSeleccionado = "") {
         vehiculo_id.appendChild(opcion);
     });
 
-    // Seleccionar el vehículo cuando se está editando
     if (idSeleccionado) {
         vehiculo_id.value = idSeleccionado;
     }
@@ -223,16 +209,13 @@ async function consultarRegistros() {
         return;
     }
 
-    // Guardar los registros obtenidos
     registros = data || [];
 
-    // Obtener los filtros de búsqueda
     const criterio = criterioBusqueda.value;
     const valor = valorBusqueda.value.trim().toLowerCase();
     const fecha = fechaBusqueda.value;
     const estado = estadoBusqueda.value;
 
-    // Aplicar los filtros
     const registrosFiltrados = registros.filter(function(registro) {
 
         const vehiculo = registro.vehiculos;
@@ -246,7 +229,6 @@ async function consultarRegistros() {
 
         const espacioRegistro = registro.espacio.toLowerCase();
 
-        // Determinar el estado según la fecha de salida
         const estadoRegistro = registro.fecha_salida
             ? "Salida registrada"
             : "Sin registro de salida";
@@ -268,7 +250,6 @@ async function consultarRegistros() {
             }
         }
 
-        // Comparar la fecha de entrada
         let coincideFecha = true;
 
         if (fecha !== "") {
@@ -280,7 +261,6 @@ async function consultarRegistros() {
             coincideFecha = fechaRegistro === fecha;
         }
 
-        // Comparar el estado
         let coincideEstado = true;
 
         if (estado !== "") {
@@ -291,11 +271,9 @@ async function consultarRegistros() {
     });
 
 
-    // Limpiar la tabla
     tbodyRegistros.innerHTML = "";
 
 
-    // Mostrar los registros encontrados
     registrosFiltrados.forEach(function(registro) {
 
         const vehiculo = registro.vehiculos;
@@ -335,7 +313,6 @@ async function consultarRegistros() {
 
         const tdAcciones = document.createElement("td");
 
-        // Botón Modificar
         const btnEditar = document.createElement("button");
         btnEditar.textContent = "Modificar";
         btnEditar.classList.add("btn", "btnEditar");
@@ -343,7 +320,6 @@ async function consultarRegistros() {
         btnEditar.setAttribute("data-accion", "editar");
         btnEditar.type = "button";
 
-        // Botón Eliminar
         const btnEliminar = document.createElement("button");
         btnEliminar.textContent = "Eliminar";
         btnEliminar.classList.add("btn", "btnEliminar");
@@ -351,7 +327,6 @@ async function consultarRegistros() {
         btnEliminar.setAttribute("data-accion", "eliminar");
         btnEliminar.type = "button";
 
-        // Agregar los botones a la celda
         tdAcciones.appendChild(btnEditar);
         tdAcciones.appendChild(btnEliminar);
 
@@ -361,7 +336,6 @@ async function consultarRegistros() {
     });
 
 
-    // Mostrar un mensaje si no hay resultados
     if (registrosFiltrados.length === 0) {
 
         const fila = document.createElement("tr");
@@ -377,7 +351,6 @@ async function consultarRegistros() {
 
 async function guardarRegistro() {
 
-    // Obtener los valores del formulario
     const idVehiculo = Number(vehiculo_id.value);
 
     const datosRegistro = {
@@ -398,7 +371,6 @@ async function guardarRegistro() {
     };
 
 
-    // Validar los campos obligatorios
     if (
         !idVehiculo ||
         !datosRegistro.espacio ||
@@ -415,7 +387,6 @@ async function guardarRegistro() {
     }
 
 
-    // Validar que la salida sea posterior a la entrada
     if (
         datosRegistro.fecha_salida &&
         new Date(datosRegistro.fecha_salida) <=
@@ -434,7 +405,6 @@ async function guardarRegistro() {
 
     let resultado;
 
-    // Si existe un ID, se actualiza el registro
     if (txtId.value !== "") {
 
         resultado = await supabase
@@ -444,7 +414,6 @@ async function guardarRegistro() {
 
     } else {
 
-        // Si no existe un ID, se registra un nuevo ingreso
         resultado = await supabase
             .from("registros")
             .insert([datosRegistro]);
@@ -474,7 +443,6 @@ async function guardarRegistro() {
     );
 
 
-    // Limpiar el formulario y actualizar la tabla
     limpiarFormulario();
 
     await consultarRegistros();
@@ -482,7 +450,6 @@ async function guardarRegistro() {
 
 async function modificarRegistro(id) {
 
-    // Buscar el registro seleccionado
     const registro = registros.find(function(item) {
         return item.id === id;
     });
@@ -491,10 +458,8 @@ async function modificarRegistro(id) {
         return;
     }
 
-    // Cargar los vehículos y seleccionar el correspondiente
     await cargarVehiculos(registro.vehiculo_id);
 
-    // Colocar los datos en el formulario
     txtId.value = registro.id;
 
     vehiculo_id.value = registro.vehiculo_id;
@@ -513,7 +478,6 @@ async function modificarRegistro(id) {
 
     btnGuardar.textContent = "Guardar cambios";
 
-    // Desplazarse hasta el formulario
     formRegistro.scrollIntoView({
         behavior: "smooth"
     });
@@ -569,7 +533,6 @@ async function eliminarRegistro(id) {
     );
 
 
-    // Si se eliminó el registro que se estaba editando, limpiar formulario
     if (Number(txtId.value) === id) {
         limpiarFormulario();
     }
