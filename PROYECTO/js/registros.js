@@ -2,7 +2,6 @@
 import { supabase } from "./supabase.js";
 
 const formRegistro = document.getElementById("formRegistro");
-const seccionFormulario = document.getElementById("seccionFormulario");
 const txtId = document.getElementById("txtId");
 
 const vehiculo_id = document.getElementById("vehiculo_id");
@@ -23,9 +22,8 @@ const btnMostrarTodos = document.getElementById("btnMostrarTodos");
 
 const tbodyRegistros = document.getElementById("tbodyRegistros");
 
-let registros = [];
 let perfilActual = null;
-let esAdministrador = false;
+let registros = [];
 
 async function inicializar() {
     const { data: { session }, error: errorSesion } = await supabase.auth.getSession();
@@ -42,7 +40,12 @@ async function inicializar() {
         .single();
 
     if (error || !perfil) {
-        await Swal.fire("Error", "No se pudo verificar el perfil del usuario.", "error");
+        await Swal.fire(
+            "Error",
+            "No se pudo verificar el perfil del usuario.",
+            "error"
+        );
+
         window.location.href = "index.html";
         return;
     }
@@ -51,32 +54,39 @@ async function inicializar() {
 
     if (perfilActual.estado === "Inactivo") {
         await supabase.auth.signOut();
-        await Swal.fire("Cuenta inactiva", "Su cuenta no tiene permiso para ingresar al sistema.", "warning");
+
+        await Swal.fire(
+            "Cuenta inactiva",
+            "Su cuenta no tiene permiso para ingresar al sistema.",
+            "warning"
+        );
+
         window.location.href = "login.html";
         return;
     }
 
-    esAdministrador = perfilActual.rol === "Administrador";
+    if (perfilActual.rol !== "Administrador") {
+        await Swal.fire(
+            "Acceso restringido",
+            "El módulo de Registros está disponible únicamente para administradores.",
+            "warning"
+        );
 
-    if (esAdministrador) {
-        seccionFormulario.hidden = false;
-        fecha_entrada.value = obtenerFechaActual();
-
-        const vehiculosCargados = await cargarVehiculos();
-
-        if (!vehiculosCargados) return;
-    } else {
-        seccionFormulario.hidden = true;
+        window.location.href = "index.html";
+        return;
     }
+
+    const vehiculosCargados = await cargarVehiculos();
+
+    if (!vehiculosCargados) return;
+
+    fecha_entrada.value = obtenerFechaActual();
 
     await consultarRegistros();
 }
 
 formRegistro.addEventListener("submit", function(event) {
     event.preventDefault();
-
-    if (!esAdministrador) return;
-
     guardarRegistro();
 });
 
@@ -97,7 +107,7 @@ btnCancelar.addEventListener("click", function() {
 tbodyRegistros.addEventListener("click", function(event) {
     const boton = event.target.closest("button");
 
-    if (!boton || !esAdministrador) return;
+    if (!boton) return;
 
     const id = Number(boton.dataset.id);
 
@@ -140,8 +150,6 @@ function mostrarFecha(fecha) {
 }
 
 async function cargarVehiculos(idSeleccionado = "") {
-    if (!esAdministrador) return false;
-
     const { data, error } = await supabase
         .from("vehiculos")
         .select(`
@@ -159,7 +167,7 @@ async function cargarVehiculos(idSeleccionado = "") {
     if (error) {
         console.error(error);
 
-        Swal.fire(
+        await Swal.fire(
             "Error",
             "No se pudieron cargar los vehículos.",
             "error"
@@ -195,7 +203,7 @@ async function cargarVehiculos(idSeleccionado = "") {
 }
 
 async function consultarRegistros() {
-    let consulta = supabase
+    const { data, error } = await supabase
         .from("registros")
         .select(`
             id,
@@ -204,7 +212,7 @@ async function consultarRegistros() {
             fecha_entrada,
             fecha_salida,
             observaciones,
-            vehiculos!inner (
+            vehiculos (
                 placa,
                 marca,
                 usuario_id,
@@ -213,23 +221,15 @@ async function consultarRegistros() {
                     apellido
                 )
             )
-        `);
-
-    if (!esAdministrador) {
-        consulta = consulta.eq(
-            "vehiculos.usuario_id",
-            perfilActual.id
-        );
-    }
-
-    const { data, error } = await consulta.order("fecha_entrada", {
-        ascending: false
-    });
+        `)
+        .order("fecha_entrada", {
+            ascending: false
+        });
 
     if (error) {
-        console.error("Error al consultar registros:", error);
+        console.error(error);
 
-        Swal.fire(
+        await Swal.fire(
             "Error",
             "No se pudo consultar el historial de registros.",
             "error"
@@ -336,24 +336,22 @@ function mostrarRegistros(registrosMostrar) {
 
         const celdaAcciones = document.createElement("td");
 
-        if (esAdministrador) {
-            const btnEditar = document.createElement("button");
-            btnEditar.textContent = "Modificar";
-            btnEditar.classList.add("btn", "btnEditar");
-            btnEditar.dataset.id = registro.id;
-            btnEditar.dataset.accion = "editar";
-            btnEditar.type = "button";
+        const btnEditar = document.createElement("button");
+        btnEditar.textContent = "Modificar";
+        btnEditar.classList.add("btn", "btnEditar");
+        btnEditar.dataset.id = registro.id;
+        btnEditar.dataset.accion = "editar";
+        btnEditar.type = "button";
 
-            const btnEliminar = document.createElement("button");
-            btnEliminar.textContent = "Eliminar";
-            btnEliminar.classList.add("btn", "btnEliminar");
-            btnEliminar.dataset.id = registro.id;
-            btnEliminar.dataset.accion = "eliminar";
-            btnEliminar.type = "button";
+        const btnEliminar = document.createElement("button");
+        btnEliminar.textContent = "Eliminar";
+        btnEliminar.classList.add("btn", "btnEliminar");
+        btnEliminar.dataset.id = registro.id;
+        btnEliminar.dataset.accion = "eliminar";
+        btnEliminar.type = "button";
 
-            celdaAcciones.appendChild(btnEditar);
-            celdaAcciones.appendChild(btnEliminar);
-        }
+        celdaAcciones.appendChild(btnEditar);
+        celdaAcciones.appendChild(btnEliminar);
 
         fila.appendChild(celdaAcciones);
         tbodyRegistros.appendChild(fila);
@@ -372,8 +370,6 @@ function mostrarRegistros(registrosMostrar) {
 }
 
 async function guardarRegistro() {
-    if (!esAdministrador) return;
-
     const idVehiculo = Number(vehiculo_id.value);
 
     const datosRegistro = {
@@ -393,7 +389,7 @@ async function guardarRegistro() {
         !datosRegistro.espacio ||
         !datosRegistro.fecha_entrada
     ) {
-        Swal.fire(
+        await Swal.fire(
             "Atención",
             "Complete el vehículo, el espacio y la fecha de entrada.",
             "warning"
@@ -407,7 +403,7 @@ async function guardarRegistro() {
         new Date(datosRegistro.fecha_salida) <=
         new Date(datosRegistro.fecha_entrada)
     ) {
-        Swal.fire(
+        await Swal.fire(
             "Atención",
             "La fecha de salida debe ser posterior a la fecha de entrada.",
             "warning"
@@ -434,12 +430,17 @@ async function guardarRegistro() {
     if (resultado.error) {
         console.error(resultado.error);
 
-        Swal.fire("Error", resultado.error.message, "error");
+        await Swal.fire(
+            "Error",
+            resultado.error.message,
+            "error"
+        );
+
         return;
     }
 
     if (!resultado.data || resultado.data.length === 0) {
-        Swal.fire(
+        await Swal.fire(
             "Error",
             "No se pudo guardar el registro. Verifique los permisos de Supabase.",
             "error"
@@ -461,8 +462,6 @@ async function guardarRegistro() {
 }
 
 async function modificarRegistro(id) {
-    if (!esAdministrador) return;
-
     const { data: registro, error } = await supabase
         .from("registros")
         .select("*")
@@ -472,7 +471,7 @@ async function modificarRegistro(id) {
     if (error || !registro) {
         console.error(error);
 
-        Swal.fire(
+        await Swal.fire(
             "Error",
             "No se pudo obtener la información del registro.",
             "error"
@@ -501,8 +500,6 @@ async function modificarRegistro(id) {
 }
 
 async function eliminarRegistro(id) {
-    if (!esAdministrador) return;
-
     const confirmacion = await Swal.fire({
         title: "¿Eliminar registro?",
         text: "Esta acción eliminará el registro seleccionado.",
@@ -522,7 +519,7 @@ async function eliminarRegistro(id) {
     if (error) {
         console.error(error);
 
-        Swal.fire(
+        await Swal.fire(
             "Error",
             "No se pudo eliminar el registro.",
             "error"
@@ -545,8 +542,6 @@ async function eliminarRegistro(id) {
 }
 
 function limpiarFormulario() {
-    if (!esAdministrador) return;
-
     formRegistro.reset();
 
     txtId.value = "";
