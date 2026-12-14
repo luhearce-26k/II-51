@@ -1,554 +1,246 @@
 
 import { supabase } from "./supabase.js";
 
-const formRegistro = document.getElementById("formRegistro");
-const txtId = document.getElementById("txtId");
-
-const vehiculo_id = document.getElementById("vehiculo_id");
-const espacio = document.getElementById("espacio");
-const fecha_entrada = document.getElementById("fecha_entrada");
-const fecha_salida = document.getElementById("fecha_salida");
-const observaciones = document.getElementById("observaciones");
-
-const btnRegistrar = document.getElementById("btnRegistrar");
-const btnCancelar = document.getElementById("btnCancelar");
-
-const formBusqueda = document.getElementById("formBusqueda");
+const tbodyRegistros = document.getElementById("tbodyRegistros");
 const criterioBusqueda = document.getElementById("criterioBusqueda");
 const valorBusqueda = document.getElementById("valorBusqueda");
 const fechaBusqueda = document.getElementById("fechaBusqueda");
 const estadoBusqueda = document.getElementById("estadoBusqueda");
 const btnMostrarTodos = document.getElementById("btnMostrarTodos");
 
-const tbodyRegistros = document.getElementById("tbodyRegistros");
+let reservasCargadas = [];
 
-let perfilActual = null;
-let registros = [];
+async function verificarAdministrador() {
+    const { data: { session }, error } = await supabase.auth.getSession();
 
-async function inicializar() {
-    const { data: { session }, error: errorSesion } = await supabase.auth.getSession();
-
-    if (errorSesion || !session) {
+    if (error || !session) {
         window.location.href = "login.html";
-        return;
-    }
-
-    const { data: perfil, error } = await supabase
-        .from("usuarios")
-        .select("id,nombre,apellido,rol,estado,auth_user_id")
-        .eq("auth_user_id", session.user.id)
-        .single();
-
-    if (error || !perfil) {
-        await Swal.fire(
-            "Error",
-            "No se pudo verificar el perfil del usuario.",
-            "error"
-        );
-
-        window.location.href = "index.html";
-        return;
-    }
-
-    perfilActual = perfil;
-
-    if (perfilActual.estado === "Inactivo") {
-        await supabase.auth.signOut();
-
-        await Swal.fire(
-            "Cuenta inactiva",
-            "Su cuenta no tiene permiso para ingresar al sistema.",
-            "warning"
-        );
-
-        window.location.href = "login.html";
-        return;
-    }
-
-    if (perfilActual.rol !== "Administrador") {
-        await Swal.fire(
-            "Acceso restringido",
-            "El módulo de Registros está disponible únicamente para administradores.",
-            "warning"
-        );
-
-        window.location.href = "index.html";
-        return;
-    }
-
-    const vehiculosCargados = await cargarVehiculos();
-
-    if (!vehiculosCargados) return;
-
-    fecha_entrada.value = obtenerFechaActual();
-
-    await consultarRegistros();
-}
-
-formRegistro.addEventListener("submit", function(event) {
-    event.preventDefault();
-    guardarRegistro();
-});
-
-formBusqueda.addEventListener("submit", function(event) {
-    event.preventDefault();
-    consultarRegistros();
-});
-
-btnMostrarTodos.addEventListener("click", function() {
-    formBusqueda.reset();
-    consultarRegistros();
-});
-
-btnCancelar.addEventListener("click", function() {
-    limpiarFormulario();
-});
-
-tbodyRegistros.addEventListener("click", function(event) {
-    const boton = event.target.closest("button");
-
-    if (!boton) return;
-
-    const id = Number(boton.dataset.id);
-
-    if (boton.dataset.accion === "editar") {
-        modificarRegistro(id);
-    }
-
-    if (boton.dataset.accion === "eliminar") {
-        eliminarRegistro(id);
-    }
-});
-
-function obtenerFechaActual() {
-    const fecha = new Date();
-
-    fecha.setMinutes(fecha.getMinutes() - fecha.getTimezoneOffset());
-
-    return fecha.toISOString().slice(0, 16);
-}
-
-function convertirFechaLocal(fecha) {
-    if (!fecha) return "";
-
-    const fechaLocal = new Date(fecha);
-
-    fechaLocal.setMinutes(
-        fechaLocal.getMinutes() - fechaLocal.getTimezoneOffset()
-    );
-
-    return fechaLocal.toISOString().slice(0, 16);
-}
-
-function mostrarFecha(fecha) {
-    if (!fecha) return "-";
-
-    return new Date(fecha).toLocaleString("es-CR", {
-        dateStyle: "short",
-        timeStyle: "short"
-    });
-}
-
-async function cargarVehiculos(idSeleccionado = "") {
-    const { data, error } = await supabase
-        .from("vehiculos")
-        .select(`
-            id,
-            placa,
-            marca,
-            modelo,
-            usuarios (
-                nombre,
-                apellido
-            )
-        `)
-        .order("placa", { ascending: true });
-
-    if (error) {
-        console.error(error);
-
-        await Swal.fire(
-            "Error",
-            "No se pudieron cargar los vehículos.",
-            "error"
-        );
-
         return false;
     }
 
-    vehiculo_id.innerHTML = `
-        <option value="">Seleccione un vehículo</option>
-    `;
+    const { data: usuario, error: errorUsuario } = await supabase
+        .from("usuarios")
+        .select("id, nombre, apellido, rol, estado")
+        .eq("auth_user_id", session.user.id)
+        .single();
 
-    (data || []).forEach(function(vehiculo) {
-        const usuario = vehiculo.usuarios;
+    if (errorUsuario || !usuario || usuario.estado === "Inactivo") {
+        await supabase.auth.signOut();
+        window.location.href = "login.html";
+        return false;
+    }
 
-        const nombreUsuario = usuario
-            ? `${usuario.nombre} ${usuario.apellido}`
-            : "Usuario no disponible";
+    if (usuario.rol !== "Administrador") {
+        await Swal.fire({
+            icon: "warning",
+            title: "Acceso restringido",
+            text: "Este módulo está disponible únicamente para administradores."
+        });
 
-        const opcion = document.createElement("option");
-
-        opcion.value = vehiculo.id;
-        opcion.textContent = `${vehiculo.placa} - ${vehiculo.marca} (${nombreUsuario})`;
-
-        vehiculo_id.appendChild(opcion);
-    });
-
-    if (idSeleccionado !== "") {
-        vehiculo_id.value = String(idSeleccionado);
+        window.location.href = "index.html";
+        return false;
     }
 
     return true;
 }
 
-async function consultarRegistros() {
+async function cargarReservas() {
     const { data, error } = await supabase
-        .from("registros")
+        .from("reservas")
         .select(`
             id,
+            usuario_id,
             vehiculo_id,
-            espacio,
-            fecha_entrada,
-            fecha_salida,
-            observaciones,
+            espacio_id,
+            fecha_reserva,
+            hora_inicio,
+            hora_fin,
+            estado,
+            usuarios (
+                nombre,
+                apellido
+            ),
             vehiculos (
                 placa,
-                marca,
-                usuario_id,
-                usuarios (
-                    nombre,
-                    apellido
-                )
+                marca
+            ),
+            espacios (
+                codigo,
+                planta
             )
         `)
-        .order("fecha_entrada", {
-            ascending: false
-        });
+        .order("fecha_reserva", { ascending: false });
 
     if (error) {
-        console.error(error);
+        console.error("Error al cargar las reservas:", error);
 
-        await Swal.fire(
-            "Error",
-            "No se pudo consultar el historial de registros.",
-            "error"
-        );
-
-        return;
-    }
-
-    registros = data || [];
-
-    const criterio = criterioBusqueda.value;
-    const valor = valorBusqueda.value.trim().toLowerCase();
-    const fecha = fechaBusqueda.value;
-    const estado = estadoBusqueda.value;
-
-    const registrosFiltrados = registros.filter(function(registro) {
-        const vehiculo = registro.vehiculos;
-        const usuario = vehiculo?.usuarios;
-
-        const nombreUsuario = usuario
-            ? `${usuario.nombre} ${usuario.apellido}`.toLowerCase()
-            : "";
-
-        const placa = vehiculo?.placa?.toLowerCase() || "";
-        const espacioRegistro = (registro.espacio || "").toLowerCase();
-
-        const estadoRegistro = registro.fecha_salida
-            ? "Salida registrada"
-            : "Dentro del parqueo";
-
-        let coincideBusqueda = true;
-
-        if (valor !== "") {
-            if (criterio === "usuario") {
-                coincideBusqueda = nombreUsuario.includes(valor);
-            }
-
-            if (criterio === "placa") {
-                coincideBusqueda = placa.includes(valor);
-            }
-
-            if (criterio === "espacio") {
-                coincideBusqueda = espacioRegistro.includes(valor);
-            }
-        }
-
-        let coincideFecha = true;
-
-        if (fecha !== "") {
-            const fechaRegistro = convertirFechaLocal(
-                registro.fecha_entrada
-            ).substring(0, 10);
-
-            coincideFecha = fechaRegistro === fecha;
-        }
-
-        let coincideEstado = true;
-
-        if (estado !== "") {
-            coincideEstado = estadoRegistro === estado;
-        }
-
-        return coincideBusqueda && coincideFecha && coincideEstado;
-    });
-
-    mostrarRegistros(registrosFiltrados);
-}
-
-function mostrarRegistros(registrosMostrar) {
-    tbodyRegistros.innerHTML = "";
-
-    registrosMostrar.forEach(function(registro) {
-        const vehiculo = registro.vehiculos;
-        const usuario = vehiculo?.usuarios;
-
-        const nombreUsuario = usuario
-            ? `${usuario.nombre} ${usuario.apellido}`
-            : "Usuario no disponible";
-
-        const placa = vehiculo?.placa || "-";
-        const marca = vehiculo?.marca || "-";
-
-        const estadoRegistro = registro.fecha_salida
-            ? "Salida registrada"
-            : "Dentro del parqueo";
-
-        const fila = document.createElement("tr");
-
-        const datos = [
-            nombreUsuario,
-            registro.espacio || "-",
-            placa,
-            marca,
-            mostrarFecha(registro.fecha_entrada),
-            mostrarFecha(registro.fecha_salida),
-            estadoRegistro
-        ];
-
-        datos.forEach(function(dato) {
-            const celda = document.createElement("td");
-            celda.textContent = dato;
-            fila.appendChild(celda);
+        await Swal.fire({
+            icon: "error",
+            title: "Error",
+            text: "No fue posible cargar las reservas."
         });
 
-        const celdaAcciones = document.createElement("td");
+        return;
+    }
 
-        const btnEditar = document.createElement("button");
-        btnEditar.textContent = "Modificar";
-        btnEditar.classList.add("btn", "btnEditar");
-        btnEditar.dataset.id = registro.id;
-        btnEditar.dataset.accion = "editar";
-        btnEditar.type = "button";
+    reservasCargadas = data || [];
+    mostrarReservas(reservasCargadas);
+}
 
-        const btnEliminar = document.createElement("button");
-        btnEliminar.textContent = "Eliminar";
-        btnEliminar.classList.add("btn", "btnEliminar");
-        btnEliminar.dataset.id = registro.id;
-        btnEliminar.dataset.accion = "eliminar";
-        btnEliminar.type = "button";
+function mostrarReservas(reservas) {
+    tbodyRegistros.innerHTML = "";
 
-        celdaAcciones.appendChild(btnEditar);
-        celdaAcciones.appendChild(btnEliminar);
+    if (!reservas.length) {
+        tbodyRegistros.innerHTML = `
+            <tr>
+                <td colspan="8">No hay reservas disponibles.</td>
+            </tr>
+        `;
+        return;
+    }
 
-        fila.appendChild(celdaAcciones);
-        tbodyRegistros.appendChild(fila);
-    });
+    reservas.forEach(reserva => {
+        const usuario = reserva.usuarios
+            ? `${reserva.usuarios.nombre} ${reserva.usuarios.apellido}`
+            : "Sin usuario";
 
-    if (registrosMostrar.length === 0) {
+        const placa = reserva.vehiculos?.placa || "Sin placa";
+        const marca = reserva.vehiculos?.marca || "Sin marca";
+        const espacio = reserva.espacios?.codigo || "Sin espacio";
+        const planta = reserva.espacios?.planta || "Sin planta";
+        const fecha = reserva.fecha_reserva || "";
+        const horaInicio = reserva.hora_inicio || "";
+        const horaFin = reserva.hora_fin || "";
+        const estado = reserva.estado || "Sin estado";
+
         const fila = document.createElement("tr");
-        const celda = document.createElement("td");
 
-        celda.colSpan = 8;
-        celda.textContent = "No se encontraron registros.";
+        fila.innerHTML = `
+            <td>${usuario}</td>
+            <td>${espacio}</td>
+            <td>${placa}</td>
+            <td>${marca}</td>
+            <td>${planta}</td>
+            <td>${fecha}</td>
+            <td>${horaInicio} - ${horaFin}</td>
+            <td>
+                <span>${estado}</span>
+                <br>
+                ${
+                    estado === "Activa"
+                    ? `<button type="button" class="btnCancelarReserva" data-id="${reserva.id}">Cancelar</button>`
+                    : `<button type="button" class="btnActivarReserva" data-id="${reserva.id}">Activar</button>`
+                }
+            </td>
+        `;
 
-        fila.appendChild(celda);
         tbodyRegistros.appendChild(fila);
-    }
-}
+    });
 
-async function guardarRegistro() {
-    const idVehiculo = Number(vehiculo_id.value);
+    document.querySelectorAll(".btnCancelarReserva").forEach(boton => {
+        boton.addEventListener("click", () => {
+            cambiarEstado(boton.dataset.id, "Cancelada");
+        });
+    });
 
-    const datosRegistro = {
-        vehiculo_id: idVehiculo,
-        espacio: espacio.value.trim().toUpperCase(),
-        fecha_entrada: fecha_entrada.value
-            ? new Date(fecha_entrada.value).toISOString()
-            : null,
-        fecha_salida: fecha_salida.value
-            ? new Date(fecha_salida.value).toISOString()
-            : null,
-        observaciones: observaciones.value.trim() || null
-    };
-
-    if (
-        !idVehiculo ||
-        !datosRegistro.espacio ||
-        !datosRegistro.fecha_entrada
-    ) {
-        await Swal.fire(
-            "Atención",
-            "Complete el vehículo, el espacio y la fecha de entrada.",
-            "warning"
-        );
-
-        return;
-    }
-
-    if (
-        datosRegistro.fecha_salida &&
-        new Date(datosRegistro.fecha_salida) <=
-        new Date(datosRegistro.fecha_entrada)
-    ) {
-        await Swal.fire(
-            "Atención",
-            "La fecha de salida debe ser posterior a la fecha de entrada.",
-            "warning"
-        );
-
-        return;
-    }
-
-    let resultado;
-
-    if (txtId.value.trim() !== "") {
-        resultado = await supabase
-            .from("registros")
-            .update(datosRegistro)
-            .eq("id", Number(txtId.value))
-            .select();
-    } else {
-        resultado = await supabase
-            .from("registros")
-            .insert([datosRegistro])
-            .select();
-    }
-
-    if (resultado.error) {
-        console.error(resultado.error);
-
-        await Swal.fire(
-            "Error",
-            resultado.error.message,
-            "error"
-        );
-
-        return;
-    }
-
-    if (!resultado.data || resultado.data.length === 0) {
-        await Swal.fire(
-            "Error",
-            "No se pudo guardar el registro. Verifique los permisos de Supabase.",
-            "error"
-        );
-
-        return;
-    }
-
-    await Swal.fire(
-        "Correcto",
-        txtId.value !== ""
-            ? "El registro fue actualizado correctamente."
-            : "El ingreso fue registrado correctamente.",
-        "success"
-    );
-
-    limpiarFormulario();
-    await consultarRegistros();
-}
-
-async function modificarRegistro(id) {
-    const { data: registro, error } = await supabase
-        .from("registros")
-        .select("*")
-        .eq("id", id)
-        .single();
-
-    if (error || !registro) {
-        console.error(error);
-
-        await Swal.fire(
-            "Error",
-            "No se pudo obtener la información del registro.",
-            "error"
-        );
-
-        return;
-    }
-
-    const vehiculosCargados = await cargarVehiculos(registro.vehiculo_id);
-
-    if (!vehiculosCargados) return;
-
-    txtId.value = registro.id;
-    vehiculo_id.value = String(registro.vehiculo_id);
-    espacio.value = registro.espacio || "";
-    fecha_entrada.value = convertirFechaLocal(registro.fecha_entrada);
-    fecha_salida.value = convertirFechaLocal(registro.fecha_salida);
-    observaciones.value = registro.observaciones || "";
-
-    btnRegistrar.textContent = "Guardar cambios";
-
-    formRegistro.scrollIntoView({
-        behavior: "smooth",
-        block: "center"
+    document.querySelectorAll(".btnActivarReserva").forEach(boton => {
+        boton.addEventListener("click", () => {
+            cambiarEstado(boton.dataset.id, "Activa");
+        });
     });
 }
 
-async function eliminarRegistro(id) {
+async function cambiarEstado(id, nuevoEstado) {
     const confirmacion = await Swal.fire({
-        title: "¿Eliminar registro?",
-        text: "Esta acción eliminará el registro seleccionado.",
-        icon: "warning",
+        icon: "question",
+        title: "¿Cambiar estado de la reserva?",
+        text: `La reserva pasará a estado ${nuevoEstado}.`,
         showCancelButton: true,
-        confirmButtonText: "Sí, eliminar",
-        cancelButtonText: "Cancelar"
+        confirmButtonText: "Confirmar",
+        cancelButtonText: "Volver"
     });
 
     if (!confirmacion.isConfirmed) return;
 
     const { error } = await supabase
-        .from("registros")
-        .delete()
+        .from("reservas")
+        .update({ estado: nuevoEstado })
         .eq("id", id);
 
     if (error) {
-        console.error(error);
+        console.error("Error al actualizar la reserva:", error);
 
-        await Swal.fire(
-            "Error",
-            "No se pudo eliminar el registro.",
-            "error"
-        );
+        await Swal.fire({
+            icon: "error",
+            title: "Error",
+            text: "No fue posible actualizar el estado de la reserva."
+        });
 
         return;
     }
 
-    await Swal.fire(
-        "Eliminado",
-        "El registro fue eliminado correctamente.",
-        "success"
-    );
+    await Swal.fire({
+        icon: "success",
+        title: "Estado actualizado",
+        text: `La reserva ahora está ${nuevoEstado}.`
+    });
 
-    if (Number(txtId.value) === id) {
-        limpiarFormulario();
-    }
-
-    await consultarRegistros();
+    await cargarReservas();
 }
 
-function limpiarFormulario() {
-    formRegistro.reset();
+function buscarReservas() {
+    const criterio = criterioBusqueda.value;
+    const valor = valorBusqueda.value.trim().toLowerCase();
+    const fecha = fechaBusqueda.value;
+    const estado = estadoBusqueda.value;
 
-    txtId.value = "";
-    fecha_entrada.value = obtenerFechaActual();
+    const filtradas = reservasCargadas.filter(reserva => {
+        const usuario = reserva.usuarios
+            ? `${reserva.usuarios.nombre} ${reserva.usuarios.apellido}`.toLowerCase()
+            : "";
 
-    btnRegistrar.textContent = "Registrar ingreso";
-    vehiculo_id.value = "";
+        const placa = reserva.vehiculos?.placa?.toLowerCase() || "";
+        const espacio = reserva.espacios?.codigo?.toLowerCase() || "";
+
+        let coincideCriterio = true;
+
+        if (valor) {
+            if (criterio === "usuario") {
+                coincideCriterio = usuario.includes(valor);
+            } else if (criterio === "placa") {
+                coincideCriterio = placa.includes(valor);
+            } else if (criterio === "espacio") {
+                coincideCriterio = espacio.includes(valor);
+            }
+        }
+
+        const coincideFecha = !fecha || reserva.fecha_reserva === fecha;
+        const coincideEstado = !estado || reserva.estado === estado;
+
+        return coincideCriterio && coincideFecha && coincideEstado;
+    });
+
+    mostrarReservas(filtradas);
 }
 
-inicializar();
+criterioBusqueda?.addEventListener("change", buscarReservas);
+valorBusqueda?.addEventListener("input", buscarReservas);
+fechaBusqueda?.addEventListener("change", buscarReservas);
+estadoBusqueda?.addEventListener("change", buscarReservas);
+
+btnMostrarTodos?.addEventListener("click", () => {
+    valorBusqueda.value = "";
+    fechaBusqueda.value = "";
+    estadoBusqueda.value = "";
+    mostrarReservas(reservasCargadas);
+});
+
+async function iniciarModulo() {
+    const autorizado = await verificarAdministrador();
+
+    if (!autorizado) return;
+
+    await cargarReservas();
+}
+
+iniciarModulo();
