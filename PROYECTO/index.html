@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 
@@ -8,28 +9,33 @@
     <title>U Parking</title>
 
     <link rel="stylesheet" href="styles/estilos.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 
 <body>
 
-    <header>        
+    <header>
         <h1>U Parking</h1>
         <p>Sistema de Gestión de Parqueos Universitarios</p>
     </header>
-
     
-
     <main>
 
         <section>
-            <h2>Bienvenido</h2>
+            <h2>Bienvenido a U Parking</h2>
 
             <p>
-                U Parking es un sistema diseñado para la administración
-                de parqueos universitarios. Esta plataforma permite gestionar
-                usuarios, vehículos, reservas, espacios de parqueo y
-                registros de acceso.
+                Sistema de gestión de parqueos universitarios.
             </p>
+
+            <div class="form">
+                <p><strong>Usuario:</strong> <span id="nombreUsuario">Cargando...</span></p>
+                <p><strong>Rol:</strong> <span id="rolUsuario">Cargando...</span></p>
+
+                <button class="btn" type="button" id="btnCerrarSesion">
+                    Cerrar sesión
+                </button>
+            </div>
         </section>
 
         <section>
@@ -39,31 +45,35 @@
 
                 <article class="modulo">
                     <h3>Usuarios</h3>
-
-                    <p> Administración de usuarios. </p>
-
-                    <button class="btn" onclick="location.href='usuarios.html'"> Ingresar </button> </article>
+                    <p>Administración y consulta de usuarios.</p>
+                    <button class="btn" onclick="location.href='usuarios.html'">
+                        Ingresar
+                    </button>
+                </article>
 
                 <article class="modulo">
                     <h3>Vehículos</h3>
-
-                    <p> Gestión de Vehículos en el sistema. </p>
-
-                    <button class="btn" onclick="location.href='vehiculos.html'"> Ingresar </button> </article>
+                    <p>Registro y gestión de vehículos.</p>
+                    <button class="btn" onclick="location.href='vehiculos.html'">
+                        Ingresar
+                    </button>
+                </article>
 
                 <article class="modulo">
                     <h3>Reservas</h3>
-
-                    <p> Gestión de reservas de espacios. </p> 
-                    
-                    <button class="btn" onclick="location.href='reservas.html'"> Ingresar </button> </article>
+                    <p>Gestión y consulta de reservas de espacios.</p>
+                    <button class="btn" onclick="location.href='reservas.html'">
+                        Ingresar
+                    </button>
+                </article>
 
                 <article class="modulo">
                     <h3>Registros</h3>
-
-                    <p> Control de registros de acceso </p>
-
-                    <button class="btn" onclick="location.href='registros.html'"> Ingresar </button> </article>
+                    <p>Control de registros de acceso.</p>
+                    <button class="btn" onclick="location.href='registros.html'">
+                        Ingresar
+                    </button>
+                </article>
 
             </div>
         </section>
@@ -71,11 +81,10 @@
     </main>
 
     <footer>
-        
-        <p> &reg; 2026 U Parking - Proyecto curso II-51</p>      
-
+        <p>&reg; 2026 U Parking - Proyecto curso II-51</p>
     </footer>
 
-</body>
+    <script type="module" src="js/index.js"></script>
 
+</body>
 </html>

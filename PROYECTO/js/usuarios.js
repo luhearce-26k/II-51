@@ -1,13 +1,10 @@
 
 import { supabase } from "./supabase.js";
 
-
-
 const criterioBusqueda = document.getElementById("criterioBusqueda");
 const valorBusqueda = document.getElementById("valorBusqueda");
 const formBusqueda = document.getElementById("formBusqueda");
 const btnMostrarTodos = document.getElementById("btnMostrarTodos");
-
 
 const txtId = document.getElementById("txtId");
 const nombreEditar = document.getElementById("nombreEditar");
@@ -21,18 +18,50 @@ const estadoEditar = document.getElementById("estadoEditar");
 const formularioEdicion = document.getElementById("formularioEdicion");
 const seccionEdicion = document.getElementById("seccionEdicion");
 const btnCancelar = document.getElementById("btnCancelar");
-
-
 const tbody = document.getElementById("tbodyUsuarios");
 
+let usuarioActual = null;
+let perfilActual = null;
 
+async function inicializar() {
+    const { data: { session }, error: errorSesion } = await supabase.auth.getSession();
 
-window.onload = () => {
-    consultarUsuarios();
-};
+    if (errorSesion || !session) {
+        window.location.href = "login.html";
+        return;
+    }
 
-// Eventos
+    usuarioActual = session.user;
 
+    const { data: perfil, error } = await supabase
+        .from("usuarios")
+        .select("id,nombre,apellido,correo,rol,estado,auth_user_id")
+        .eq("auth_user_id", usuarioActual.id)
+        .single();
+
+    if (error || !perfil) {
+        await Swal.fire("Error", "No se pudo verificar el perfil del usuario.", "error");
+        window.location.href = "index.html";
+        return;
+    }
+
+    perfilActual = perfil;
+
+    if (perfilActual.estado === "Inactivo") {
+        await supabase.auth.signOut();
+        await Swal.fire("Cuenta inactiva", "Su cuenta no tiene permiso para ingresar al sistema.", "warning");
+        window.location.href = "login.html";
+        return;
+    }
+
+    if (perfilActual.rol !== "Administrador") {
+        await Swal.fire("Acceso restringido", "Solo los administradores pueden gestionar los usuarios.", "warning");
+        window.location.href = "index.html";
+        return;
+    }
+
+    await consultarUsuarios();
+}
 
 formBusqueda.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -51,42 +80,36 @@ formBusqueda.addEventListener("submit", async (event) => {
 btnMostrarTodos.addEventListener("click", async () => {
     criterioBusqueda.value = "";
     valorBusqueda.value = "";
-
     await consultarUsuarios();
 });
 
 formularioEdicion.addEventListener("submit", async (event) => {
     event.preventDefault();
 
+    if (perfilActual?.rol !== "Administrador") return;
+
     await guardarCambios();
 });
 
-btnCancelar.addEventListener("click", () => {
-    cancelarEdicion();
-});
+btnCancelar.addEventListener("click", cancelarEdicion);
 
 tbody.addEventListener("click", async (event) => {
+    const boton = event.target.closest("button");
 
-    const target = event.target;
+    if (!boton || perfilActual?.rol !== "Administrador") return;
 
-    if (target.classList.contains("btnEditar")) {
-        const id = target.getAttribute("data-id");
+    const id = boton.dataset.id;
 
+    if (boton.classList.contains("btnEditar")) {
         await modificarUsuario(id);
     }
 
-    if (target.classList.contains("btnEliminar")) {
-        const id = target.getAttribute("data-id");
-
+    if (boton.classList.contains("btnEliminar")) {
         await eliminarUsuario(id);
     }
 });
 
-// Funciones
-
-const consultarUsuarios = async (valor = "", criterio = "") => {
-
-    // Consultamos los usuarios de Supabase
+async function consultarUsuarios(valor = "", criterio = "") {
     const { data, error } = await supabase
         .from("usuarios")
         .select("id,nombre,apellido,correo,carrera,fecha_nacimiento,rol,estado")
@@ -98,127 +121,116 @@ const consultarUsuarios = async (valor = "", criterio = "") => {
         return;
     }
 
-    let usuarios = data;
+    let usuarios = data || [];
 
     if (valor.length > 0) {
-
         const busqueda = valor.toLowerCase();
 
         if (criterio === "nombre") {
-
-            usuarios = data.filter((u) => {
-                const nombreCompleto = `${u.nombre} ${u.apellido}`.toLowerCase();
-
+            usuarios = usuarios.filter((usuario) => {
+                const nombreCompleto = `${usuario.nombre} ${usuario.apellido}`.toLowerCase();
                 return nombreCompleto.includes(busqueda);
             });
+        }
 
-        } else if (criterio === "correo") {
-
-            usuarios = data.filter((u) =>
-                u.correo.toLowerCase().includes(busqueda)
+        if (criterio === "correo") {
+            usuarios = usuarios.filter((usuario) =>
+                (usuario.correo || "").toLowerCase().includes(busqueda)
             );
         }
     }
 
     tbody.innerHTML = "";
 
-    usuarios.forEach((u) => {
-
-        const tr = document.createElement("tr");
-
-        tr.setAttribute("data-id", u.id);
-
-        const nombreCompleto = `${u.nombre} ${u.apellido}`;
+    usuarios.forEach((usuario) => {
+        const fila = document.createElement("tr");
 
         const valores = [
-            nombreCompleto,
-            u.correo,
-            u.rol,
-            u.estado
+            `${usuario.nombre || ""} ${usuario.apellido || ""}`,
+            usuario.correo,
+            usuario.rol,
+            usuario.estado
         ];
 
-        valores.forEach((valor) => {
-            const td = document.createElement("td");
-            td.textContent = valor ?? "";
-            tr.appendChild(td);
+        valores.forEach((valorCelda) => {
+            const celda = document.createElement("td");
+            celda.textContent = valorCelda ?? "";
+            fila.appendChild(celda);
         });
 
-        const tdAcciones = document.createElement("td");
+        const celdaAcciones = document.createElement("td");
 
         const btnEditar = document.createElement("button");
         btnEditar.textContent = "Modificar";
         btnEditar.classList.add("btn", "btnEditar");
-        btnEditar.setAttribute("data-id", u.id);
+        btnEditar.dataset.id = usuario.id;
         btnEditar.type = "button";
 
         const btnEliminar = document.createElement("button");
         btnEliminar.textContent = "Eliminar";
         btnEliminar.classList.add("btn", "btnEliminar");
-        btnEliminar.setAttribute("data-id", u.id);
+        btnEliminar.dataset.id = usuario.id;
         btnEliminar.type = "button";
 
-        tdAcciones.appendChild(btnEditar);
-        tdAcciones.appendChild(btnEliminar);
+        celdaAcciones.appendChild(btnEditar);
+        celdaAcciones.appendChild(btnEliminar);
 
-        tr.appendChild(tdAcciones);
-
-        tbody.appendChild(tr);
+        fila.appendChild(celdaAcciones);
+        tbody.appendChild(fila);
     });
 
-    console.log("Usuarios recibidos de Supabase:", usuarios);
+    if (usuarios.length === 0) {
+        const fila = document.createElement("tr");
+        const celda = document.createElement("td");
+
+        celda.colSpan = 5;
+        celda.textContent = "No se encontraron usuarios.";
+
+        fila.appendChild(celda);
+        tbody.appendChild(fila);
+    }
 
     if (valor.length > 0) {
-
-        if (usuarios.length > 0) {
-            Swal.fire(
-                "Búsqueda completada",
-                `Se encontraron ${usuarios.length} usuario(s).`,
-                "success"
-            );
-        } else {
-            Swal.fire(
-                "Sin resultados",
-                "No se encontraron usuarios.",
-                "info"
-            );
-        }
+        Swal.fire(
+            usuarios.length > 0 ? "Búsqueda completada" : "Sin resultados",
+            usuarios.length > 0
+                ? `Se encontraron ${usuarios.length} usuario(s).`
+                : "No se encontraron usuarios.",
+            usuarios.length > 0 ? "success" : "info"
+        );
     }
-};
+}
 
-
-const modificarUsuario = async (id) => {
-
+async function modificarUsuario(id) {
     const { data, error } = await supabase
         .from("usuarios")
         .select("id,nombre,apellido,correo,carrera,fecha_nacimiento,rol,estado")
         .eq("id", id)
         .single();
 
-    if (error) {
+    if (error || !data) {
         console.error(error);
         Swal.fire("Error", "No se pudo cargar la información del usuario.", "error");
         return;
     }
 
     txtId.value = data.id;
-    nombreEditar.value = data.nombre;
-    apellidoEditar.value = data.apellido;
-    correoEditar.value = data.correo;
-    carreraEditar.value = data.carrera ?? "";
-    fechaEditar.value = data.fecha_nacimiento ?? "";
-    rolEditar.value = data.rol;
-    estadoEditar.value = data.estado;
+    nombreEditar.value = data.nombre || "";
+    apellidoEditar.value = data.apellido || "";
+    correoEditar.value = data.correo || "";
+    carreraEditar.value = data.carrera || "";
+    fechaEditar.value = data.fecha_nacimiento || "";
+    rolEditar.value = data.rol || "Estudiante";
+    estadoEditar.value = data.estado || "Activo";
 
     seccionEdicion.hidden = false;
 
     seccionEdicion.scrollIntoView({
         behavior: "smooth"
     });
-};
+}
 
-
-const guardarCambios = async () => {
-
+async function guardarCambios() {
     const usuario = {
         nombre: nombreEditar.value.trim(),
         apellido: apellidoEditar.value.trim(),
@@ -230,11 +242,12 @@ const guardarCambios = async () => {
     };
 
     if (!usuario.nombre || !usuario.apellido || !usuario.correo) {
-        Swal.fire(
-            "Campos incompletos",
-            "Complete el nombre, apellido y correo electrónico.",
-            "warning"
-        );
+        Swal.fire("Campos incompletos", "Complete el nombre, apellido y correo electrónico.", "warning");
+        return;
+    }
+
+    if (!["Estudiante", "Administrador"].includes(usuario.rol)) {
+        Swal.fire("Rol inválido", "Seleccione un rol permitido.", "warning");
         return;
     }
 
@@ -249,39 +262,35 @@ const guardarCambios = async () => {
         return;
     }
 
-    await Swal.fire(
-        "¡Actualizado!",
-        "La información del usuario se actualizó correctamente.",
-        "success"
-    );
+    await Swal.fire("¡Actualizado!", "La información del usuario se actualizó correctamente.", "success");
 
     cancelarEdicion();
-
     await consultarUsuarios();
-};
+}
 
-
-const cancelarEdicion = () => {
-
+function cancelarEdicion() {
     txtId.value = "";
-
     formularioEdicion.reset();
-
     seccionEdicion.hidden = true;
-};
+}
 
-
-const eliminarUsuario = async (id) => {
+async function eliminarUsuario(id) {
+    if (perfilActual?.rol !== "Administrador") return;
 
     const { data, error: errorConsulta } = await supabase
         .from("usuarios")
-        .select("nombre,apellido")
+        .select("nombre,apellido,auth_user_id")
         .eq("id", id)
         .single();
 
-    if (errorConsulta) {
+    if (errorConsulta || !data) {
         console.error(errorConsulta);
         Swal.fire("Error", "No se pudo consultar el usuario.", "error");
+        return;
+    }
+
+    if (data.auth_user_id === usuarioActual.id) {
+        Swal.fire("Acción no permitida", "No puede eliminar su propia cuenta de administrador.", "warning");
         return;
     }
 
@@ -309,13 +318,11 @@ const eliminarUsuario = async (id) => {
         return;
     }
 
-    await Swal.fire(
-        "¡Eliminado!",
-        "El usuario se eliminó correctamente.",
-        "success"
-    );
+    await Swal.fire("¡Eliminado!", "El usuario se eliminó correctamente.", "success");
 
     await consultarUsuarios();
-};
+}
+
+inicializar();
 
 // CRUD meaning: Create, Read, Update, Delete 

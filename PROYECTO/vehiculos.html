@@ -9,6 +9,7 @@
     <title>Vehículos | U Parking</title>
 
     <link rel="stylesheet" href="styles/estilos.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 
 <body>
@@ -39,6 +40,9 @@
                 permitiendo identificar y consultar la información de cada
                 vehículo registrado.
             </p>
+
+            <p><strong>Usuario:</strong> <span id="nombreUsuario">Cargando...</span></p>
+            <p><strong>Rol:</strong> <span id="rolUsuario">Cargando...</span></p>
         </section>
 
         <section>
@@ -48,7 +52,7 @@
 
                 <input type="hidden" id="txtId">
 
-                <div class="form">
+                <div class="form" id="contenedorUsuario">
                     <label for="usuario_id">Nombre de usuario:</label>
                     <select id="usuario_id" required>
                         <option value="">Seleccione un usuario</option>
@@ -159,7 +163,7 @@
                             <th>Modelo</th>
                             <th>Color</th>
                             <th>Tipo</th>
-                            <th>Acciones</th>
+                            <th id="thAcciones">Acciones</th>
                         </tr>
                     </thead>
 
@@ -176,8 +180,7 @@
         <p>&reg; 2026 U Parking - Proyecto curso II-51</p>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="./js/vehiculos.js" type="module"></script>
+    <script type="module" src="./js/vehiculos.js"></script>
 
 </body>
 
