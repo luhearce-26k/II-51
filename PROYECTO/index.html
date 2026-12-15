@@ -12,70 +12,146 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 
-<body>
+<body class="pagina-inicio">
 
-    <header>
-        <h1>U Parking</h1>
-        <p>Sistema de Gestión de Parqueos Universitarios</p>
-    </header>
-    
-    <main>
+    <header class="encabezado-inicio">
 
-        <section>
-            <h2>Bienvenido a U Parking</h2>
+        <div class="marca-inicio">
+            <h1>U PARKING</h1>
+            <p>Sistema de Gestión de Parqueos Universitarios</p>
+        </div>
 
-            <p>
-                Sistema de gestión de parqueos universitarios.
-            </p>
+        <details class="perfil-menu">
 
-            <div class="form">
-                <p><strong>Usuario:</strong> <span id="nombreUsuario">Cargando...</span></p>
-                <p><strong>Rol:</strong> <span id="rolUsuario">Cargando...</span></p>
+            <summary>
+                <div class="perfil-avatar">UP</div>
+
+                <div class="perfil-resumen">
+                    <strong>Mi cuenta</strong>
+                    <span>Perfil de usuario</span>
+                </div>
+            </summary>
+
+            <div class="perfil-contenido">
+
+                <p>
+                    <strong>Usuario:</strong><br>
+                    <span id="nombreUsuario">Cargando...</span>
+                </p>
+
+                <p>
+                    <strong>Rol:</strong><br>
+                    <span id="rolUsuario">Cargando...</span>
+                </p>
 
                 <button class="btn" type="button" id="btnCerrarSesion">
                     Cerrar sesión
                 </button>
+
             </div>
+
+        </details>
+
+    </header>
+
+    <main>
+
+        <section class="bienvenida-inicio">
+
+            <h2>Bienvenido a U Parking</h2>
+
+            <p>
+                Plataforma de gestión de parqueos universitarios.
+                Administra usuarios, vehículos, reservas y registros
+                desde un solo lugar.
+            </p>
+
         </section>
 
         <section>
+
             <h2>Módulos del Sistema</h2>
 
             <div class="contenedor-modulos">
 
                 <article class="modulo">
-                    <h3>Usuarios</h3>
-                    <p>Administración y consulta de usuarios.</p>
-                    <button class="btn" onclick="location.href='usuarios.html'">
+
+                    <div class="modulo-cabecera">
+                        <div class="modulo-iniciales">US</div>
+                        <h3>Usuarios</h3>
+                    </div>
+
+                    <p>
+                        Administración y consulta de usuarios registrados
+                        en el sistema.
+                    </p>
+
+                    <button class="btn" type="button"
+                        onclick="location.href='usuarios.html'">
                         Ingresar
                     </button>
+
                 </article>
 
                 <article class="modulo">
-                    <h3>Vehículos</h3>
-                    <p>Registro y gestión de vehículos.</p>
-                    <button class="btn" onclick="location.href='vehiculos.html'">
+
+                    <div class="modulo-cabecera">
+                        <div class="modulo-iniciales">VH</div>
+                        <h3>Vehículos</h3>
+                    </div>
+
+                    <p>
+                        Registro y gestión de vehículos asociados
+                        a los usuarios.
+                    </p>
+
+                    <button class="btn" type="button"
+                        onclick="location.href='vehiculos.html'">
                         Ingresar
                     </button>
+
                 </article>
 
                 <article class="modulo">
-                    <h3>Reservas</h3>
-                    <p>Gestión y consulta de reservas de espacios.</p>
-                    <button class="btn" onclick="location.href='reservas.html'">
+
+                    <div class="modulo-cabecera">
+                        <div class="modulo-iniciales">RS</div>
+                        <h3>Reservas</h3>
+                    </div>
+
+                    <p>
+                        Gestión y consulta de reservas de espacios
+                        de parqueo.
+                    </p>
+
+                    <button class="btn" type="button"
+                        onclick="location.href='reservas.html'">
                         Ingresar
                     </button>
+
                 </article>
 
                 <article class="modulo">
-                    <h3>Registros</h3>
-                    <p>Control de registros de acceso.</p>
-                    <button class="btn" onclick="location.href='registros.html'">
+
+                    <div class="modulo-cabecera">
+                        <div class="modulo-iniciales">RG</div>
+                        <h3>Registros</h3>
+                    </div>
+
+                    <p>
+                        Control y validación de las reservas
+                        registradas en el sistema.
+                    </p>
+
+                    <button class="btn" type="button"
+                        onclick="location.href='registros.html'">
                         Ingresar
                     </button>
+
                 </article>
 
             </div>
+
         </section>
 
     </main>
