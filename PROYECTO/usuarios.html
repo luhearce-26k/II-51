@@ -10,10 +10,50 @@
 
 <body>
 
-    <header>
-        <h1>U Parking</h1>
+    
+<header class="encabezado-inicio">
+
+    <div class="marca-inicio">
+        <h1>U PARKING</h1>
         <p>Sistema de Gestión de Parqueos Universitarios</p>
-    </header>
+    </div>
+
+    <details class="perfil-menu">
+
+        <summary>
+            
+            <div class="perfil-avatar">
+            <img src="images/avatar.png" alt="Avatar">
+            </div>
+
+            <div class="perfil-resumen">
+                <strong>Mi cuenta</strong>
+                <span>Perfil de usuario</span>
+            </div>
+        </summary>
+
+        <div class="perfil-contenido">
+
+            <p>
+                <strong>Usuario:</strong><br>
+                <span id="nombreUsuario">Cargando...</span>
+            </p>
+
+            <p>
+                <strong>Rol:</strong><br>
+                <span id="rolUsuario">Cargando...</span>
+            </p>
+
+            <button class="btn" type="button" id="btnCerrarSesion">
+                Cerrar sesión
+            </button>
+
+        </div>
+
+    </details>
+
+</header>
+
 
     <nav>
         <ul>
@@ -137,6 +177,8 @@
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="./js/usuarios.js" type="module"></script>
+    <script type="module" src="./js/index.js"></script>
+    
 
 </body>
 </html>
