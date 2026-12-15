@@ -6,101 +6,106 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Cuenta | U Parking</title>
+    <title>Iniciar sesión | U Parking</title>
 
     <link rel="stylesheet" href="styles/estilos.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 
-<body>
+<body class="pagina-login">
 
-    
-<header class="encabezado-inicio">
+    <main class="login-main">
 
-    <div class="marca-inicio">
-        <h1>U PARKING</h1>
-        <p>Sistema de Gestión de Parqueos Universitarios</p>
-    </div>
+        <section class="login-presentacion">
 
-    <details class="perfil-menu">
-
-        <summary>
-            <div class="perfil-avatar">UP</div>
-
-            <div class="perfil-resumen">
-                <strong>Mi cuenta</strong>
-                <span>Perfil de usuario</span>
-            </div>
-        </summary>
-
-        <div class="perfil-contenido">
-
-            <p>
-                <strong>Usuario:</strong><br>
-                <span id="nombreUsuario">Cargando...</span>
-            </p>
-
-            <p>
-                <strong>Rol:</strong><br>
-                <span id="rolUsuario">Cargando...</span>
-            </p>
-
-            <button class="btn" type="button" id="btnCerrarSesion">
-                Cerrar sesión
-            </button>
-
-        </div>
-
-    </details>
-
-    </header>
-
-
-   
-    <main>
-
-        <section>
-            <h2>Iniciar sesión</h2>
-
-            <form id="formLogin">
-
-                <div class="form">
-                    <label for="correo">Correo electrónico</label>
-                    <input type="email" id="correo" required>
-                </div>
-
-                <div class="form">
-                    <label for="contrasena">Contraseña</label>
-                    <input type="password" id="contrasena" required>
-                </div>
-
-                <button class="btn" type="submit" id="btnLogin">
-                    Ingresar
-                </button>
-
-            </form>
-
-            <div class="form">
-                <p>Registro Cuenta Nueva</p>
-
-                <button class="btn" type="button" onclick="location.href='registro.html'">
-                    Crear cuenta
-                </button>
+            
+                <h1>U PARKING</h1>
+                <p>Sistema de Gestión de Parqueos Universitarios</p>
             </div>
 
-            <div class="form">
-                <button class="btn" type="button" id="btnRecuperar">
-                    ¿Olvidaste tu contraseña?
-                </button>
+            <div class="login-mensaje">
+                <span class="login-etiqueta">BIENVENIDO</span>
+
+                <h2>Tu espacio,<br>nuestra prioridad.</h2>
+
+                <p>
+                    Gestiona tus espacios de estacionamiento universitario
+                    de forma sencilla, rápida y organizada.
+                </p>
+            </div>
+
+            <div class="login-pie">
+                <span>U PARKING</span>
+               
             </div>
 
         </section>
 
-    </main>
+        <section class="login-panel">
 
-    <footer>
-        <p>&reg; 2026 U Parking - Proyecto curso II-51</p>
-    </footer>
+            <div class="login-contenedor">
+
+                <div class="login-encabezado">
+                    <span>ACCESO AL SISTEMA</span>
+                    <h2>Iniciar sesión</h2>
+                    <p>Ingresa tus credenciales para continuar.</p>
+                </div>
+
+                <form id="formLogin" class="login-form">
+
+                    <div class="form">
+                        <label for="correo">Correo electrónico</label>
+                        <input
+                            type="email"
+                            id="correo"
+                            placeholder="correo@ejemplo.com"
+                            required
+                        >
+                    </div>
+
+                    <div class="form">
+                        <label for="contrasena">Contraseña</label>
+                        <input
+                            type="password"
+                            id="contrasena"
+                            placeholder="Ingresa tu contraseña"
+                            required
+                        >
+                    </div>
+
+                    <button class="btn login-btn" type="submit" id="btnLogin">
+                        Ingresar
+                    </button>
+
+                </form>
+
+                <div class="login-recuperar">
+                    <button type="button" id="btnRecuperar">
+                        ¿Olvidaste tu contraseña?
+                    </button>
+                </div>
+
+                <div class="login-registro">
+                    <p>¿Todavía no tienes una cuenta?</p>
+
+                    <button
+                        class="btn login-btn-secundario"
+                        type="button"
+                        onclick="location.href='registro.html'"
+                    >
+                        Crear cuenta
+                    </button>
+                </div>
+
+            </div>
+
+            <footer class="login-footer">
+                &reg; 2026 U Parking - Proyecto curso II-51
+            </footer>
+
+        </section>
+
+    </main>
 
     <script type="module" src="js/login.js"></script>
 
