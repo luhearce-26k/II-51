@@ -122,15 +122,17 @@ function mostrarReservas(reservas) {
             <td>${marca}</td>
             <td>${planta}</td>
             <td>${fecha}</td>
-            <td>${horaInicio} - ${horaFin}</td>
+            
             <td>
                 <span>${estado}</span>
                 <br>
                 ${
-                    estado === "Activa"
-                    ? `<button type="button" class="btnCancelarReserva" data-id="${reserva.id}">Cancelar</button>`
-                    : `<button type="button" class="btnActivarReserva" data-id="${reserva.id}">Activar</button>`
-                }
+                   estado === "Activa"
+                   ? `<button type="button" class="btnCancelarReserva" data-id="${reserva.id}">Cancelar</button>`
+                   : estado === "Cancelada"
+                   ? `<button type="button" class="btnActivarReserva" data-id="${reserva.id}">Activar</button>`
+                   : "Sin acciones"
+}
             </td>
         `;
 
