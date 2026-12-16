@@ -9,22 +9,17 @@
 </head>
 <body>
 
-    
 <header class="encabezado-inicio">
-
     <div class="marca-inicio">
         <h1>U PARKING</h1>
         <p>Sistema de Gestión de Parqueos Universitarios</p>
     </div>
 
     <details class="perfil-menu">
-
         <summary>
-            
             <div class="perfil-avatar">
-            <img src="images/avatar.png" alt="Avatar">
+                <img src="images/avatar.png" alt="Avatar">
             </div>
-
             <div class="perfil-resumen">
                 <strong>Mi cuenta</strong>
                 <span>Perfil de usuario</span>
@@ -32,181 +27,194 @@
         </summary>
 
         <div class="perfil-contenido">
-
             <p>
                 <strong>Usuario:</strong><br>
                 <span id="nombreUsuario">Cargando...</span>
             </p>
-
             <p>
                 <strong>Rol:</strong><br>
                 <span id="rolUsuario">Cargando...</span>
             </p>
-
             <button class="btn" type="button" id="btnCerrarSesion">
                 Cerrar sesión
             </button>
-
         </div>
-
     </details>
-
 </header>
 
+<nav>
+    <ul>
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="usuarios.html">Usuarios</a></li>
+        <li><a href="vehiculos.html">Vehículos</a></li>
+        <li><a href="reservas.html">Reservas</a></li>
+        <li><a href="registros.html">Registros</a></li>
+    </ul>
+</nav>
 
-    <nav>
-        <ul>
-            <li><a href="index.html">Inicio</a></li>
-            <li><a href="usuarios.html">Usuarios</a></li>
-            <li><a href="vehiculos.html">Vehículos</a></li>
-            <li><a href="reservas.html">Reservas</a></li>
-            <li><a href="registros.html">Registros</a></li>
-        </ul>
-    </nav>
+<main>
 
-    <main>
+    <section>
+        <h2>Gestión de Reservas</h2>
+        <p>
+            En este módulo se pueden reservar espacios de parqueo
+            seleccionando el usuario, vehículo, planta, espacio,
+            fecha y horario.
+        </p>
+    </section>
 
-        <section>
-            <h2>Gestión de Reservas</h2>
-            <p>
-                En este módulo se pueden reservar espacios de parqueo
-                seleccionando el usuario, vehículo, planta, espacio,
-                fecha y horario.
-            </p>
-        </section>
+    <section>
+        <h2>Registrar Reserva</h2>
 
-        <section>
-            <h2>Registrar Reserva</h2>
+        <form id="formReserva">
 
-            <form id="formReserva">
+            <input type="hidden" id="txtId">
 
-                <input type="hidden" id="txtId">
-
-                <div class="form">
-                    <label for="usuario_id">Usuario:</label>
-                    <select id="usuario_id" required>
-                        <option value="">Seleccione un usuario</option>
-                    </select>
-                </div>
-
-                <div class="form">
-                    <label for="vehiculo_id">Vehículo:</label>
-                    <select id="vehiculo_id" required>
-                        <option value="">Seleccione primero un usuario</option>
-                    </select>
-                </div>
-
-                <div class="form">
-                    <label for="planta">Planta:</label>
-                    <select id="planta" required>
-                        <option value="">Seleccione una planta</option>
-                        <option value="A">Planta A</option>
-                        <option value="B">Planta B</option>
-                        <option value="C">Planta C</option>
-                    </select>
-                </div>
-
-                <div class="form">
-                    <label for="espacio_id">Espacio disponible:</label>
-                    <select id="espacio_id" required>
-                        <option value="">Seleccione primero una planta</option>
-                    </select>
-                </div>
-
-                <div class="form">
-                    <label for="fecha_reserva">Fecha de reserva:</label>
-                    <input type="date" id="fecha_reserva" required>
-                </div>
-
-                <div class="form">
-                    <label for="hora_inicio">Hora de inicio:</label>
-                    <input type="time" id="hora_inicio" required>
-                </div>
-
-                <div class="form">
-                    <label for="hora_fin">Hora de finalización:</label>
-                    <input type="time" id="hora_fin" required>
-                </div>
-
-                <div class="form" id="contenedorEstado" hidden>
-                    <label for="estado">Estado:</label>
-                    <select id="estado">
-                        <option value="Activa">Activa</option>
-                        <option value="Cancelada">Cancelada</option>
-                    </select>
-                </div>
-
-                <button class="btn" id="btnGuardar" type="submit">
-                    Registrar reserva
-                </button>
-
-                <button class="btn" id="btnCancelar" type="button">
-                    Limpiar
-                </button>
-
-            </form>
-        </section>
-
-        <section>
-            <h2>Buscar Reservas</h2>
-
-            <form id="formBusqueda">
-
-                <div class="form">
-                    <label for="criterioBusqueda">Buscar por:</label>
-                    <select id="criterioBusqueda">
-                        <option value="usuario">Usuario</option>
-                        <option value="placa">Placa</option>
-                        <option value="espacio">Espacio</option>
-                        <option value="estado">Estado</option>
-                    </select>
-                </div>
-
-                <div class="form">
-                    <label for="valorBusqueda">Dato de búsqueda:</label>
-                    <input type="text" id="valorBusqueda">
-                </div>
-
-                <button class="btn" type="submit">Buscar</button>
-                <button class="btn" id="btnMostrarTodos" type="button">
-                    Mostrar todos
-                </button>
-
-            </form>
-        </section>
-
-        <section>
-            <h2>Reservas Registradas</h2>
-
-            <div class="contenedor-tabla">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Usuario</th>
-                            <th>Placa</th>
-                            <th>Planta</th>
-                            <th>Espacio</th>
-                            <th>Fecha</th>
-                            <th>Hora inicio</th>
-                            <th>Hora fin</th>
-                            <th>Estado</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tbodyReservas"></tbody>
-                </table>
+            <div class="form">
+                <label for="usuario_id">Usuario:</label>
+                <select id="usuario_id" required>
+                    <option value="">Seleccione un usuario</option>
+                </select>
             </div>
-        </section>
 
-    </main>
+            <div class="form">
+                <label for="vehiculo_id">Vehículo:</label>
+                <select id="vehiculo_id" required>
+                    <option value="">Seleccione primero un usuario</option>
+                </select>
+            </div>
 
-    <footer>
-        <p>&reg; 2026 U Parking - Proyecto curso II-51</p>
-    </footer>
+            <div class="form selector-espacios">
+                <label>Seleccione una planta:</label>
 
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="./js/reservas.js" type="module"></script>
-    <script type="module" src="./js/index.js"></script>
+                <div class="botones-plantas">
+                    <button type="button" class="btnPlanta" data-planta="A">
+                        Planta A
+                    </button>
+                    <button type="button" class="btnPlanta" data-planta="B">
+                        Planta B
+                    </button>
+                    <button type="button" class="btnPlanta" data-planta="C">
+                        Planta C
+                    </button>
+                </div>
+
+                <select id="planta" required hidden>
+                    <option value="">Seleccione una planta</option>
+                    <option value="A">Planta A</option>
+                    <option value="B">Planta B</option>
+                    <option value="C">Planta C</option>
+                </select>
+            </div>
+
+            <div class="form selector-espacios">
+                <label for="espacio_id">Seleccione un espacio:</label>
+
+                <div id="contenedorEspacios" class="rejilla-espacios">
+                    <p class="mensaje-espacios">
+                        Primero seleccione una planta.
+                    </p>
+                </div>
+
+                <select id="espacio_id" hidden>
+                    <option value="">Seleccione un espacio</option>
+                </select>
+            </div>
+
+            <div class="form">
+                <label for="fecha_reserva">Fecha de reserva:</label>
+                <input type="date" id="fecha_reserva" required>
+            </div>
+
+            <div class="form">
+                <label for="hora_inicio">Hora de inicio:</label>
+                <input type="time" id="hora_inicio" required>
+            </div>
+
+            <div class="form">
+                <label for="hora_fin">Hora de finalización:</label>
+                <input type="time" id="hora_fin" required>
+            </div>
+
+            <div class="form" id="contenedorEstado" hidden>
+                <label for="estado">Estado:</label>
+                <select id="estado">
+                    <option value="Activa">Activa</option>
+                    <option value="Cancelada">Cancelada</option>
+                </select>
+            </div>
+
+            <button class="btn" id="btnGuardar" type="submit">
+                Registrar reserva
+            </button>
+
+            <button class="btn" id="btnCancelar" type="button">
+                Limpiar
+            </button>
+
+        </form>
+    </section>
+
+    <section>
+        <h2>Buscar Reservas</h2>
+
+        <form id="formBusqueda">
+
+            <div class="form">
+                <label for="criterioBusqueda">Buscar por:</label>
+                <select id="criterioBusqueda">
+                    <option value="usuario">Usuario</option>
+                    <option value="placa">Placa</option>
+                    <option value="espacio">Espacio</option>
+                    <option value="estado">Estado</option>
+                </select>
+            </div>
+
+            <div class="form">
+                <label for="valorBusqueda">Dato de búsqueda:</label>
+                <input type="text" id="valorBusqueda">
+            </div>
+
+            <button class="btn" type="submit">Buscar</button>
+            <button class="btn" id="btnMostrarTodos" type="button">
+                Mostrar todos
+            </button>
+
+        </form>
+    </section>
+
+    <section>
+        <h2>Reservas Registradas</h2>
+
+        <div class="contenedor-tabla">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Usuario</th>
+                        <th>Placa</th>
+                        <th>Planta</th>
+                        <th>Espacio</th>
+                        <th>Fecha</th>
+                        <th>Hora inicio</th>
+                        <th>Hora fin</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyReservas"></tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <p>&reg; 2026 U Parking - Proyecto curso II-51</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="./js/reservas.js" type="module"></script>
+<script type="module" src="./js/index.js"></script>
 
 </body>
 </html>

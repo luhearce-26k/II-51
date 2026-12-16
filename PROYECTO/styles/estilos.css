@@ -1,8 +1,4 @@
 
-/* ========================================
-   CONFIGURACIÓN GENERAL
-======================================== */
-
 * {
     margin: 0;
     padding: 0;
@@ -40,9 +36,7 @@ body {
     color: var(--texto);
 }
 
-/* ========================================
-   ENCABEZADO
-======================================== */
+/*  ENCABEZADO */
 
 header {
     padding: 25px 15px;
@@ -64,9 +58,7 @@ header p {
     font-size: 15px;
 }
 
-/* ========================================
-   NAVEGACIÓN
-======================================== */
+/*  NAVS */
 
 nav {
     padding: 0 15px;
@@ -99,9 +91,7 @@ nav a:focus {
     border-bottom-color: var(--azul-hover);
 }
 
-/* ========================================
-   CONTENIDO PRINCIPAL
-======================================== */
+/*  CONTENIDO PRINCIPAL */
 
 main {
     flex: 1;
@@ -136,9 +126,7 @@ section strong {
     color: var(--texto);
 }
 
-/* ========================================
-   FORMULARIOS
-======================================== */
+/*  FORMULARIOS */
 
 form:not(.form) {
     display: grid;
@@ -209,9 +197,7 @@ input[type="datetime-local"] {
     color-scheme: dark;
 }
 
-/* ========================================
-   BOTONES
-======================================== */
+/*  BOTONES */
 
 .btn,
 button {
@@ -274,9 +260,7 @@ td .btn {
     background: #11643a;
 }
 
-/* ========================================
-   TABLAS
-======================================== */
+/* TABLAS */
 
 .contenedor-tabla {
     width: 100%;
@@ -324,9 +308,7 @@ tbody tr:last-child td {
     border-bottom: none;
 }
 
-/* ========================================
-   MÓDULOS DEL INICIO
-======================================== */
+/*  MÓDULOS DEL INICIO */
 
 .contenedor-modulos {
     display: grid;
@@ -358,9 +340,7 @@ tbody tr:last-child td {
     color: var(--texto-secundario);
 }
 
-/* ========================================
-   ENCABEZADO DEL INICIO
-======================================== */
+/*  ENCABEZADO DEL INICIO */
 
 header.encabezado-inicio {
     display: flex;
@@ -502,9 +482,7 @@ header.encabezado-inicio {
     letter-spacing: 1px;
 }
 
-/* ========================================
-   PIE DE PÁGINA
-======================================== */
+/* PIE DE PÁGINA */
 
 footer {
     margin-top: auto;
@@ -516,9 +494,7 @@ footer {
     text-align: center;
 }
 
-/* ========================================
-   LOGIN U PARKING
-======================================== */
+/* LOGIN U PARKING */
 
 .pagina-login {
     min-height: 100vh;
@@ -902,5 +878,112 @@ footer {
 
     .login-encabezado h2 {
         font-size: 27px;
+    }
+}
+
+
+
+/*  SELECTOR  DE ESPACIOS */
+
+.selector-espacios {
+    max-width: 100%;
+    grid-column: 1 / -1;
+}
+
+.botones-plantas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 8px 0 18px;
+}
+
+.btnPlanta {
+    min-width: 110px;
+    padding: 11px 20px;
+    color: var(--texto-secundario);
+    background: var(--superficie-secundaria);
+    border: 1px solid var(--borde);
+    border-radius: 7px;
+}
+
+.btnPlanta:hover,
+.btnPlanta.activa {
+    color: white;
+    background: var(--azul);
+    border-color: var(--azul-hover);
+}
+
+.rejilla-espacios {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 10px;
+    padding: 18px;
+    background: #0a1424;
+    border: 1px solid var(--borde);
+    border-radius: 9px;
+}
+
+.espacio-parqueo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 85px;
+    padding: 10px 5px;
+    color: var(--texto-secundario);
+    background: var(--superficie-secundaria);
+    border: 1px solid #52647d;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.espacio-parqueo:hover {
+    color: white;
+    background: #18365c;
+    border-color: var(--azul-hover);
+    transform: translateY(-2px);
+}
+
+.espacio-parqueo.seleccionado {
+    color: white;
+    background: var(--azul);
+    border: 2px solid #69a7ff;
+    box-shadow: 0 0 0 2px rgba(7, 85, 217, 0.2);
+}
+
+.espacio-parqueo .icono-espacio {
+    font-size: 25px;
+    line-height: 1;
+}
+
+.espacio-parqueo .codigo-espacio {
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.mensaje-espacios {
+    grid-column: 1 / -1;
+    margin: 10px 0;
+    color: var(--texto-secundario);
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+    .rejilla-espacios {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        padding: 10px;
+    }
+
+    .espacio-parqueo {
+        min-height: 75px;
+    }
+
+    .btnPlanta {
+        flex: 1;
+        min-width: 85px;
     }
 }

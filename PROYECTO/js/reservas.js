@@ -6,6 +6,8 @@ const usuario_id = document.getElementById("usuario_id");
 const vehiculo_id = document.getElementById("vehiculo_id");
 const planta = document.getElementById("planta");
 const espacio_id = document.getElementById("espacio_id");
+const contenedorEspacios = document.getElementById("contenedorEspacios");
+const botonesPlanta = document.querySelectorAll(".btnPlanta");
 const fecha_reserva = document.getElementById("fecha_reserva");
 const hora_inicio = document.getElementById("hora_inicio");
 const hora_fin = document.getElementById("hora_fin");
@@ -70,15 +72,33 @@ usuario_id.addEventListener("change", async () => {
     await cargarVehiculos(usuario_id.value);
 });
 
-planta.addEventListener("change", async () => {
-    await cargarEspaciosDisponibles();
+botonesPlanta.forEach((boton) => {
+    boton.addEventListener("click", async () => {
+        planta.value = boton.dataset.planta;
+
+        botonesPlanta.forEach((elemento) => {
+            elemento.classList.remove("activa");
+        });
+
+        boton.classList.add("activa");
+        espacio_id.value = "";
+
+        await cargarEspaciosDisponibles();
+    });
 });
 
-fecha_reserva.addEventListener("change", cargarEspaciosDisponibles);
-hora_inicio.addEventListener("change", cargarEspaciosDisponibles);
-hora_fin.addEventListener("change", cargarEspaciosDisponibles);
+contenedorEspacios.addEventListener("click", (event) => {
+    const boton = event.target.closest(".espacio-parqueo");
 
-espacio_id.addEventListener("focus", cargarEspaciosDisponibles);
+    if (!boton) return;
+
+    contenedorEspacios.querySelectorAll(".espacio-parqueo").forEach((espacio) => {
+        espacio.classList.remove("seleccionado");
+    });
+
+    boton.classList.add("seleccionado");
+    espacio_id.value = boton.dataset.id;
+});
 
 formReserva.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -87,6 +107,7 @@ formReserva.addEventListener("submit", async (event) => {
 
 formBusqueda.addEventListener("submit", async (event) => {
     event.preventDefault();
+
     await consultarReservas(
         valorBusqueda.value.trim(),
         criterioBusqueda.value
@@ -123,13 +144,14 @@ async function cargarUsuarios() {
         .order("nombre");
 
     if (error) {
+        console.error(error);
         Swal.fire("Error", "No se pudieron cargar los usuarios.", "error");
         return;
     }
 
     usuario_id.innerHTML = '<option value="">Seleccione un usuario</option>';
 
-    data.forEach((usuario) => {
+    (data || []).forEach((usuario) => {
         const opcion = document.createElement("option");
         opcion.value = usuario.id;
         opcion.textContent = `${usuario.nombre} ${usuario.apellido}`;
@@ -158,11 +180,12 @@ async function cargarVehiculos(idUsuario, idSeleccionado = "") {
         .order("placa");
 
     if (error) {
+        console.error(error);
         Swal.fire("Error", "No se pudieron cargar los vehículos.", "error");
         return;
     }
 
-    data.forEach((vehiculo) => {
+    (data || []).forEach((vehiculo) => {
         const opcion = document.createElement("option");
         opcion.value = vehiculo.id;
         opcion.textContent = `${vehiculo.placa} - ${vehiculo.marca}`;
@@ -173,7 +196,7 @@ async function cargarVehiculos(idUsuario, idSeleccionado = "") {
         vehiculo_id.value = String(idSeleccionado);
     }
 
-    if (data.length === 0) {
+    if (!data || data.length === 0) {
         vehiculo_id.innerHTML =
             '<option value="">Este usuario no tiene vehículos</option>';
     }
@@ -193,30 +216,56 @@ async function cargarEspacios() {
     }
 
     espacios = data || [];
+
     await cargarEspaciosDisponibles();
 }
 
 async function cargarEspaciosDisponibles() {
-    espacio_id.innerHTML = '<option value="">Seleccione un espacio</option>';
+    const espacioAnterior = espacio_id.value;
 
-    if (!planta.value) return;
+    espacio_id.innerHTML = '<option value="">Seleccione un espacio</option>';
+    contenedorEspacios.innerHTML = "";
+
+    if (!planta.value) {
+        contenedorEspacios.innerHTML =
+            '<p class="mensaje-espacios">Primero seleccione una planta.</p>';
+        return;
+    }
 
     const espaciosPlanta = espacios.filter((espacio) =>
-        espacio.planta === planta.value &&
-        espacio.estado.toLowerCase() === "disponible"
+        String(espacio.planta).trim().toUpperCase() ===
+        String(planta.value).trim().toUpperCase()
     );
+
+    if (espaciosPlanta.length === 0) {
+        contenedorEspacios.innerHTML =
+            '<p class="mensaje-espacios">No hay espacios registrados en esta planta.</p>';
+        return;
+    }
 
     espaciosPlanta.forEach((espacio) => {
         const opcion = document.createElement("option");
         opcion.value = espacio.id;
         opcion.textContent = espacio.codigo;
         espacio_id.appendChild(opcion);
-    });
 
-    if (espaciosPlanta.length === 0) {
-        espacio_id.innerHTML =
-            '<option value="">No hay espacios disponibles en esta planta</option>';
-    }
+        const boton = document.createElement("button");
+        boton.type = "button";
+        boton.className = "espacio-parqueo";
+        boton.dataset.id = espacio.id;
+
+        boton.innerHTML = `
+            <span class="icono-espacio">🏎️</span>
+            <span class="codigo-espacio">${espacio.codigo}</span>
+        `;
+
+        if (String(espacio.id) === String(espacioAnterior)) {
+            boton.classList.add("seleccionado");
+            espacio_id.value = String(espacio.id);
+        }
+
+        contenedorEspacios.appendChild(boton);
+    });
 }
 
 async function consultarReservas(valor = "", criterio = "") {
@@ -259,7 +308,6 @@ async function consultarReservas(valor = "", criterio = "") {
     }
 
     reservas = data || [];
-
     let resultado = reservas;
 
     if (valor !== "") {
@@ -376,6 +424,7 @@ async function verificarDisponibilidad(idEspacio, fecha, inicio, fin, idActual =
             "Ya existe una reserva para ese espacio durante el horario seleccionado.",
             "warning"
         );
+
         return false;
     }
 
@@ -406,7 +455,12 @@ async function guardarReserva() {
         !reserva.hora_inicio ||
         !reserva.hora_fin
     ) {
-        Swal.fire("Atención", "Complete todos los campos obligatorios.", "warning");
+        Swal.fire(
+            "Atención",
+            "Complete todos los campos obligatorios y seleccione un espacio.",
+            "warning"
+        );
+
         return;
     }
 
@@ -416,11 +470,17 @@ async function guardarReserva() {
             "La hora de finalización debe ser posterior a la hora de inicio.",
             "warning"
         );
+
         return;
     }
 
     if (reserva.fecha_reserva < new Date().toISOString().slice(0, 10)) {
-        Swal.fire("Atención", "No puede reservar una fecha anterior a hoy.", "warning");
+        Swal.fire(
+            "Atención",
+            "No puede reservar una fecha anterior a hoy.",
+            "warning"
+        );
+
         return;
     }
 
@@ -432,7 +492,14 @@ async function guardarReserva() {
         .maybeSingle();
 
     if (errorVehiculo || !vehiculo) {
-        Swal.fire("Atención", "El vehículo no pertenece al usuario seleccionado.", "warning");
+        console.error(errorVehiculo);
+
+        Swal.fire(
+            "Atención",
+            "El vehículo no pertenece al usuario seleccionado.",
+            "warning"
+        );
+
         return;
     }
 
@@ -467,7 +534,9 @@ async function guardarReserva() {
 
     Swal.fire(
         "Correcto",
-        txtId.value ? "Reserva modificada correctamente." : "Reserva registrada correctamente.",
+        txtId.value
+            ? "Reserva modificada correctamente."
+            : "Reserva registrada correctamente.",
         "success"
     );
 
@@ -485,11 +554,28 @@ async function modificarReserva(id) {
 
     await cargarVehiculos(reserva.usuario_id, reserva.vehiculo_id);
 
-    planta.value = reserva.espacios?.planta || "";
+    planta.value = reserva.espacios?.planta
+        ? String(reserva.espacios.planta).trim().toUpperCase()
+        : "";
+
+    botonesPlanta.forEach((boton) => {
+        boton.classList.toggle(
+            "activa",
+            boton.dataset.planta === planta.value
+        );
+    });
 
     await cargarEspaciosDisponibles();
 
     espacio_id.value = String(reserva.espacio_id);
+
+    const espacioSeleccionado = contenedorEspacios.querySelector(
+        `[data-id="${reserva.espacio_id}"]`
+    );
+
+    if (espacioSeleccionado) {
+        espacioSeleccionado.classList.add("seleccionado");
+    }
 
     fecha_reserva.value = reserva.fecha_reserva;
     hora_inicio.value = reserva.hora_inicio.substring(0, 5);
@@ -525,6 +611,7 @@ async function cancelarReserva(id) {
     }
 
     Swal.fire("Correcto", "La reserva fue cancelada.", "success");
+
     await consultarReservas();
 }
 
@@ -540,8 +627,17 @@ function limpiarFormulario() {
             '<option value="">Seleccione primero un usuario</option>';
     }
 
+    planta.value = "";
+
     espacio_id.innerHTML =
-        '<option value="">Seleccione primero una planta</option>';
+        '<option value="">Seleccione un espacio</option>';
+
+    contenedorEspacios.innerHTML =
+        '<p class="mensaje-espacios">Primero seleccione una planta.</p>';
+
+    botonesPlanta.forEach((boton) => {
+        boton.classList.remove("activa");
+    });
 
     estado.value = "Activa";
     btnGuardar.textContent = "Registrar reserva";
