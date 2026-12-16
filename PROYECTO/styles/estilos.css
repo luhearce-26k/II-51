@@ -915,10 +915,10 @@ footer {
 
 .rejilla-espacios {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 12px;
-    margin-top: 10px;
-    padding: 18px;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 8px;
+    padding: 10px;
     background: #0a1424;
     border: 1px solid var(--borde);
     border-radius: 9px;
@@ -929,13 +929,13 @@ footer {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 5px;
-    min-height: 85px;
-    padding: 10px 5px;
+    gap: 3px;
+    min-height: 55px;
+    padding: 5px 2px;
     color: var(--texto-secundario);
     background: var(--superficie-secundaria);
     border: 1px solid #52647d;
-    border-radius: 6px;
+    border-radius: 5px;
     cursor: pointer;
     transition: 0.2s ease;
 }
@@ -944,38 +944,33 @@ footer {
     color: white;
     background: #18365c;
     border-color: var(--azul-hover);
-    transform: translateY(-2px);
 }
 
 .espacio-parqueo.seleccionado {
     color: white;
     background: var(--azul);
     border: 2px solid #69a7ff;
-    box-shadow: 0 0 0 2px rgba(7, 85, 217, 0.2);
 }
 
 .espacio-parqueo .icono-espacio {
-    font-size: 25px;
+    font-size: 17px;
     line-height: 1;
 }
 
 .espacio-parqueo .codigo-espacio {
-    font-size: 12px;
+    font-size: 10px;
     font-weight: bold;
 }
 
 .mensaje-espacios {
     grid-column: 1 / -1;
-    margin: 10px 0;
-    color: var(--texto-secundario);
     text-align: center;
+    color: var(--texto-secundario);
 }
 
-@media (max-width: 600px) {
+@media (max-width: 700px) {
     .rejilla-espacios {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 8px;
-        padding: 10px;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
     }
 
     .espacio-parqueo {
